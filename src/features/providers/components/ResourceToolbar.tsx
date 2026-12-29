@@ -8,15 +8,18 @@ import {
   IconSlidersHorizontal,
   IconX,
 } from '@/components/ui/icons';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Select } from '@/components/ui/Select';
 import { SelectionCheckbox } from '@/components/ui/SelectionCheckbox';
 import { getModelPickerView } from '../resourceView';
-import type { ProviderSortBy, SortDir } from '../types';
+import type { ProviderSortBy, ProviderStatusFilter, SortDir } from '../types';
 import styles from './ResourceToolbar.module.scss';
 
 interface ResourceToolbarProps {
   searchLabel?: string;
   filter: string;
+  statusFilter: ProviderStatusFilter;
+  onStatusFilterChange: (value: ProviderStatusFilter) => void;
   onFilterChange: (value: string) => void;
   sortBy: ProviderSortBy;
   sortDir: SortDir;
@@ -31,6 +34,8 @@ interface ResourceToolbarProps {
 export function ResourceToolbar({
   searchLabel,
   filter,
+  statusFilter,
+  onStatusFilterChange,
   onFilterChange,
   sortBy,
   sortDir,
@@ -99,7 +104,7 @@ export function ResourceToolbar({
       : t('providersPage.toolbar.sort.directionDesc');
 
   return (
-    <div className={styles.toolbar}>
+    <>
       <label className={styles.search}>
         <IconSearch size={15} className={styles.searchIcon} aria-hidden="true" />
         <input
@@ -122,6 +127,17 @@ export function ResourceToolbar({
           </button>
         ) : null}
       </label>
+
+      <SegmentedControl<ProviderStatusFilter>
+        ariaLabel={t('auth_files.problem_filter_label')}
+        value={statusFilter}
+        onChange={onStatusFilterChange}
+        options={[
+          { value: 'all', label: t('auth_files.problem_filter_all') },
+          { value: 'enabled', label: t('auth_files.problem_filter_enabled') },
+          { value: 'disabled', label: t('auth_files.problem_filter_disabled') },
+        ]}
+      />
 
       <div className={styles.sort}>
         <Select
@@ -215,6 +231,6 @@ export function ResourceToolbar({
           </div>
         ) : null}
       </div>
-    </div>
+    </>
   );
 }

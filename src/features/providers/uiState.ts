@@ -5,12 +5,14 @@ import {
   SORT_DIR_VALUES,
   type ProviderBrand,
   type ProviderSortBy,
+  type ProviderStatusFilter,
   type SortDir,
 } from './types';
 
 const PROVIDERS_UI_STATE_KEY = 'providersPage.uiState';
 const DEFAULT_PROVIDER_FILTER_STATE: ProviderFilterState = {
   filter: '',
+  statusFilter: 'all',
   sortBy: 'name',
   sortDir: 'asc',
   selectedModels: [],
@@ -22,6 +24,7 @@ const SORT_DIR_SET = new Set<SortDir>(SORT_DIR_VALUES);
 
 export interface ProviderFilterState {
   filter: string;
+  statusFilter: ProviderStatusFilter;
   sortBy: ProviderSortBy;
   sortDir: SortDir;
   selectedModels: string[];
@@ -58,6 +61,10 @@ const normalizeProviderFilterState = (value: unknown): ProviderFilterState => {
   if (!isRecord(value)) return { ...DEFAULT_PROVIDER_FILTER_STATE };
   return {
     filter: typeof value.filter === 'string' ? value.filter : '',
+    statusFilter:
+      value.statusFilter === 'enabled' || value.statusFilter === 'disabled'
+        ? value.statusFilter
+        : 'all',
     sortBy: isProviderSortBy(value.sortBy) ? value.sortBy : 'name',
     sortDir: isSortDir(value.sortDir) ? value.sortDir : 'asc',
     selectedModels: normalizeSelectedModels(value.selectedModels),

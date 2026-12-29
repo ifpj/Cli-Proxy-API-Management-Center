@@ -8,6 +8,7 @@ import { normalizeConfigResponse } from '@/services/api/transformers';
 import { buildProviderGroups } from '@/features/providers/useProviderWorkbench';
 import { connectionCounts } from '@/features/providers/resourceView';
 import { selectVisibleSections } from '@/features/providers/nativeSections';
+import type { ProviderStatusFilter } from '@/features/providers/types';
 import { BrandPanel } from '@/features/providers/components/BrandPanel';
 
 const i18n = createInstance();
@@ -31,6 +32,7 @@ const group = families.find((g) => g.id === 'codex')!;
 const sections = group.nativeSections!;
 const query = {
   filter: '',
+  statusFilter: 'all',
   sortBy: 'name',
   sortDir: 'asc',
   selectedModels: new Set<string>(),
@@ -51,6 +53,45 @@ describe('native workbench', () => {
   test('counts connections, not member credentials, including empty connections', () => {
     expect(connectionCounts(group)).toEqual({ total: 3, active: 2 });
   });
+  test('status follows the connection switch and keeps all members of a matching group', () => {
+    const config = normalizeConfigResponse({
+      'api-keys': {
+        codex: [
+          { name: 'Off', 'excluded-models': ['*'], keys: [{ 'api-key': 'fixture-off' }] },
+          {
+            name: 'Mixed',
+            'excluded-models': ['*'],
+            keys: [
+              { 'api-key': 'fixture-inherited' },
+              { 'api-key': 'fixture-override', 'excluded-models': [] },
+            ],
+          },
+          { name: 'Empty', keys: [] },
+          { name: 'On', keys: [{ 'api-key': 'fixture-on' }] },
+        ],
+      },
+    });
+    const native = buildProviderGroups(config).find((g) => g.id === 'codex')!;
+    const find = (statusFilter: ProviderStatusFilter, filter = '') =>
+      selectVisibleSections(native.nativeSections!, { ...query, statusFilter, filter }, usage);
+    expect(find('all').map((s) => s.name)).toEqual(['Empty', 'Mixed', 'Off', 'On']);
+    expect(find('enabled').map((s) => s.name)).toEqual(['Mixed', 'On']);
+    expect(find('disabled').map((s) => s.name)).toEqual(['Off']);
+    expect(find('enabled', 'fixture-inherited')[0].members).toHaveLength(2);
+    expect(find('disabled', 'fixture-inherited')).toEqual([]);
+    expect(connectionCounts(native)).toEqual({ total: 4, active: 2 });
+  });
+
+  test('renders the three status choices and a reset for an empty filtered result', () => {
+    const html = renderConnections([], false, 'disabled');
+    expect(html).toContain('aria-label="Status Filter"');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Disabled<\/button>/);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>All<\/button>/);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>Enabled<\/button>/);
+    expect(html).not.toContain(en.auth_files.problem_filter_problem + '</button>');
+    expect(html).toContain(en.providersPage.toolbar.clearFilters);
+  });
+
   test('matches by member without dropping siblings, and includes matching empty connections', () => {
     const find = (filter: string) => selectVisibleSections(sections, { ...query, filter }, usage);
     expect(find('wEsT').map((s) => s.members.length)).toEqual([2, 1]);
@@ -108,7 +149,11 @@ describe('native workbench', () => {
   });
 });
 
-function renderConnections(nativeSections: typeof sections, disableMutations = false) {
+function renderConnections(
+  nativeSections: typeof sections,
+  disableMutations = false,
+  statusFilter: ProviderStatusFilter = 'all'
+) {
   return renderToStaticMarkup(
     createElement(
       I18nextProvider,
@@ -121,6 +166,8 @@ function renderConnections(nativeSections: typeof sections, disableMutations = f
         resources: [],
         controls: {
           ...query,
+          statusFilter,
+          onStatusFilterChange: noop,
           availableModels: [],
           onFilterChange: noop,
           onSortBy: noop,

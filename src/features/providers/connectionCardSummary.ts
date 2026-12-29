@@ -1,7 +1,5 @@
 import { getProviderUsageKey, type ProviderRecentUsageMap } from '@/components/providers/utils';
-import { isNativeKeyDisabled } from '@/services/api/nativeDisabled';
 import { normalizeNativeProviderGroup } from '@/services/api/nativeProviderGroups';
-import { isRecord } from '@/utils/helpers';
 import {
   buildRecentRequestCompositeKey,
   mergeRecentRequestBucketGroups,
@@ -23,8 +21,6 @@ export function connectionCardSummary(
 } {
   const raw = section.source.group;
   const group = normalizeNativeProviderGroup(raw);
-  const rawKeys = Array.isArray(raw.keys) ? raw.keys.filter(isRecord) : [];
-  const activeKeyCount = rawKeys.filter((key) => !isNativeKeyDisabled(raw, key)).length;
   // A native section belongs to one provider. Within that namespace, usage is keyed
   // by effective endpoint and credential, not by the member's position or auth index.
   const first = section.members[0];
@@ -51,7 +47,7 @@ export function connectionCardSummary(
     modelCount: group.models?.length ?? 0,
     headerCount: Object.keys(group.headers ?? {}).length,
     priority: group.priority ?? 0,
-    activeKeyCount,
+    activeKeyCount: section.activeKeyCount,
     usage: {
       success,
       failure,

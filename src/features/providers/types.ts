@@ -27,6 +27,8 @@ export type ProviderBrand =
 
 export type SponsorProviderBrand = 'apikeyFun';
 
+export type ProviderStatusFilter = 'all' | 'enabled' | 'disabled';
+
 export const PROVIDER_SORT_BY_VALUES = ['name', 'priority', 'recent-success'] as const;
 export type ProviderSortBy = (typeof PROVIDER_SORT_BY_VALUES)[number];
 
@@ -100,6 +102,7 @@ export interface NativeSection {
   baseUrl?: string;
   prefix?: string;
   keyCount: number;
+  activeKeyCount: number;
   members: ProviderResource[];
 }
 

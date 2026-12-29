@@ -156,6 +156,8 @@ export function ProvidersWorkbenchPage() {
   const panelControls = useMemo<BrandPanelControls>(
     () => ({
       filter: activeFilterState.filter,
+      statusFilter: activeFilterState.statusFilter,
+      onStatusFilterChange: (statusFilter) => updateActiveFilterState({ statusFilter }),
       onFilterChange: (value: string) => updateActiveFilterState({ filter: value }),
       sortBy: activeFilterState.sortBy,
       sortDir: activeFilterState.sortDir,
@@ -167,7 +169,8 @@ export function ProvidersWorkbenchPage() {
         updateActiveFilterState({
           selectedModels: Array.from(next).sort((a, b) => a.localeCompare(b)),
         }),
-      onClearFilters: () => updateActiveFilterState({ filter: '', selectedModels: [] }),
+      onClearFilters: () =>
+        updateActiveFilterState({ filter: '', statusFilter: 'all', selectedModels: [] }),
     }),
     [activeFilterState, availableModels, selectedModels, updateActiveFilterState]
   );

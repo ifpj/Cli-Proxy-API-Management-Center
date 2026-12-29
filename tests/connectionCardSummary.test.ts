@@ -12,6 +12,7 @@ const section: NativeSection = {
   source: { group, groups: [group], groupIndex: 0 },
   name: 'fixture-name',
   keyCount: 0,
+  activeKeyCount: 0,
   members: [],
 };
 
@@ -49,7 +50,7 @@ test('combines lifetime totals and right-aligned recent buckets once per usage i
     ],
   ]);
   const summary = connectionCardSummary(
-    { ...section, members, keyCount: members.length },
+    { ...section, members, keyCount: members.length, activeKeyCount: members.length },
     new Map([['gemini-interactions', entries]])
   );
   expect(summary).toMatchObject({

@@ -72,25 +72,75 @@ describe('resource view logic', () => {
 
   test('visible resources apply text and model filters, then a stable sort', () => {
     const resources = [beta, alpha, disabled];
-    const query = { filter: '', selectedModels: new Set<string>(), sortBy: 'name', sortDir: 'asc' };
-    expect(
-      selectVisibleResources(resources, query as never, emptyUsage).map((r) => r.name)
-    ).toEqual(['alpha', 'beta', 'gamma']);
+    const query = {
+      filter: '',
+      statusFilter: 'all',
+      selectedModels: new Set<string>(),
+      sortBy: 'name',
+      sortDir: 'asc',
+    } as const;
+    expect(selectVisibleResources(resources, query, emptyUsage).map((r) => r.name)).toEqual([
+      'alpha',
+      'beta',
+      'gamma',
+    ]);
     expect(
       selectVisibleResources(
         resources,
-        { ...query, sortBy: 'priority', sortDir: 'desc' } as never,
+        { ...query, sortBy: 'priority', sortDir: 'desc' },
         emptyUsage
       ).map((r) => r.name)
     ).toEqual(['alpha', 'beta', 'gamma']);
     expect(
       selectVisibleResources(
         resources,
-        { ...query, selectedModels: new Set(['gemini-flash']) } as never,
+        { ...query, selectedModels: new Set(['gemini-flash']) },
         emptyUsage
       ).map((r) => r.name)
     ).toEqual(['beta']);
     expect(collectGroupModels(group('gemini', resources))).toEqual(['gemini-flash', 'gemini-pro']);
+  });
+
+  test('status combines with search and model filters on compatible and grouped resources', () => {
+    const compatible = (name: string, disabled: boolean, model: string) =>
+      openaiToResource(
+        {
+          name,
+          disabled,
+          baseUrl: 'https://gateway.invalid/v1',
+          apiKeyEntries: [{ apiKey: 'fixture' }],
+          models: [{ name: model }],
+        },
+        0
+      );
+    const on = compatible('Pool A', false, 'chat');
+    const off = compatible('Pool B', true, 'chat');
+    const other = compatible('Pool C', true, 'image');
+    const grouped = apiKeyFunToResource({
+      openai: [],
+      claude: [],
+      gemini: [],
+      codex: [{ config: { apiKey: 'fixture', excludedModels: ['*'] }, index: 0 }],
+    })!;
+    const query = {
+      filter: 'pool',
+      statusFilter: 'disabled',
+      selectedModels: new Set(['chat']),
+      sortBy: 'name',
+      sortDir: 'asc',
+    } as const;
+    const items = [on, off, other, grouped];
+    expect(selectVisibleResources(items, query, emptyUsage)).toEqual([off]);
+    expect(
+      selectVisibleResources(items, { ...query, statusFilter: 'enabled' }, emptyUsage)
+    ).toEqual([on]);
+    expect(
+      selectVisibleResources(
+        [grouped],
+        { ...query, filter: '', selectedModels: new Set() },
+        emptyUsage
+      )
+    ).toEqual([grouped]);
   });
 
   test('sponsor bundles carry no request health; others always resolve a status bar', () => {

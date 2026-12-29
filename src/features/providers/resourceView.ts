@@ -20,6 +20,7 @@ import type {
   ProviderGroup,
   ProviderResource,
   ProviderSortBy,
+  ProviderStatusFilter,
   SortDir,
   SponsorProviderRaw,
 } from './types';
@@ -36,9 +37,7 @@ export const connectionCounts = (group: ProviderGroup) =>
   group.nativeSections
     ? {
         total: group.nativeSections.length,
-        active: group.nativeSections.filter((section) =>
-          section.members.some((member) => !member.disabled)
-        ).length,
+        active: group.nativeSections.filter((section) => section.activeKeyCount > 0).length,
       }
     : {
         total: group.resources.length,
@@ -110,12 +109,19 @@ export const getModelPickerView = (models: readonly string[], query: string) => 
 
 export interface ResourceListQuery {
   filter: string;
+  statusFilter: ProviderStatusFilter;
   selectedModels: ReadonlySet<string>;
   sortBy: ProviderSortBy;
   sortDir: SortDir;
 }
 
-/** Applies the text filter, the model filter and the stable sort used by the card grid. */
+/** Empty connections have no switchable keys and appear only under All. */
+export const matchesProviderStatus = (
+  filter: ProviderStatusFilter,
+  enabled: boolean | null
+): boolean => filter === 'all' || enabled === (filter === 'enabled');
+
+/** Combine status, text and model filters before sorting the grid. */
 export const selectVisibleResources = (
   resources: ProviderResource[],
   query: ResourceListQuery,
@@ -123,6 +129,7 @@ export const selectVisibleResources = (
 ): ProviderResource[] => {
   const filtered = resources.filter(
     (resource) =>
+      matchesProviderStatus(query.statusFilter, !resource.disabled) &&
       matchesResourceFilter(resource, query.filter) &&
       (query.selectedModels.size === 0 ||
         resource.models.some((name) => query.selectedModels.has(name)))

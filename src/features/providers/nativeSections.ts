@@ -1,9 +1,11 @@
 import type { Config, ProviderKeyConfig } from '@/types';
+import { isNativeKeyDisabled } from '@/services/api/nativeDisabled';
 import { isRecord } from '@/utils/helpers';
 import { normalizeNativeProviderGroup, type NativeProviderFamily } from '@/services/api/providers';
 import type { ProviderRecentUsageMap } from '@/components/providers/utils';
 import {
   getResourceRecentSuccess,
+  matchesProviderStatus,
   matchesResourceFilter,
   type ResourceListQuery,
 } from './resourceView';
@@ -39,9 +41,9 @@ export function buildNativeSections(
   return groups.flatMap((group, groupIndex) => {
     if (!isRecord(group)) return [];
     const members = byIndex.get(groupIndex) ?? [];
-    const keyCount = Array.isArray(group.keys) ? group.keys.length : 0;
+    const keys = Array.isArray(group.keys) ? group.keys : [];
     // Partner credentials already have a dedicated bundle tab. Keep genuinely empty groups.
-    if (!members.length && keyCount) return [];
+    if (!members.length && keys.length) return [];
     const { name, baseUrl, prefix } = normalizeNativeProviderGroup(group);
     return [
       {
@@ -49,7 +51,9 @@ export function buildNativeSections(
         name: name || `#${groupIndex + 1}`,
         baseUrl,
         prefix,
-        keyCount,
+        keyCount: keys.length,
+        activeKeyCount: keys.filter((key) => isRecord(key) && !isNativeKeyDisabled(group, key))
+          .length,
         members,
       },
     ];
@@ -63,6 +67,8 @@ export function selectVisibleSections(
 ): NativeSection[] {
   const needle = query.filter.trim().toLowerCase();
   const visible = sections.filter((section) => {
+    const enabled = section.keyCount === 0 ? null : section.activeKeyCount > 0;
+    if (!matchesProviderStatus(query.statusFilter, enabled)) return false;
     const groupMatch = [section.name, section.baseUrl, section.prefix].some((value) =>
       value?.toLowerCase().includes(needle)
     );

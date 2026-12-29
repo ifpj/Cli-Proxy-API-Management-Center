@@ -9,6 +9,7 @@ import type {
   ProviderGroup,
   ProviderResource,
   ProviderSortBy,
+  ProviderStatusFilter,
   SortDir,
 } from '../types';
 import { BrandLogo } from './BrandLogo';
@@ -24,6 +25,8 @@ const CASCADE_SETTLE_MS = CASCADE_MAX_MS + 260;
 
 export interface BrandPanelControls {
   filter: string;
+  statusFilter: ProviderStatusFilter;
+  onStatusFilterChange: (value: ProviderStatusFilter) => void;
   onFilterChange: (value: string) => void;
   sortBy: ProviderSortBy;
   sortDir: SortDir;
@@ -98,7 +101,10 @@ export function BrandPanel({
   const providerName = t(`providersPage.providerNames.${group.id}`);
   const editBundle = getConnectionFormTarget(group).mode === 'edit';
   const hasResources = group.resources.length > 0 || Boolean(group.nativeSections?.length);
-  const filtersActive = controls.filter.trim() !== '' || controls.selectedModels.size > 0;
+  const filtersActive =
+    controls.statusFilter !== 'all' ||
+    controls.filter.trim() !== '' ||
+    controls.selectedModels.size > 0;
 
   const grid = (items: ProviderResource[]) => (
     <div className={styles.grid}>
@@ -131,6 +137,8 @@ export function BrandPanel({
             key={group.id}
             searchLabel={nativeSections ? t('providersPage.connections.search') : undefined}
             filter={controls.filter}
+            statusFilter={controls.statusFilter}
+            onStatusFilterChange={controls.onStatusFilterChange}
             onFilterChange={controls.onFilterChange}
             sortBy={controls.sortBy}
             sortDir={controls.sortDir}
