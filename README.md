@@ -2,7 +2,7 @@
 
 <img src="./logo.jpg" alt="CLI Proxy API" width="144">
 
-# CLI Proxy API Management Center
+# CLI Proxy API Management Center · Ad-free edition
 
 **Your proxy, at a glance. Your configuration, in control.**
 
@@ -15,7 +15,7 @@ Manage providers, credentials, quotas, and logs — from a single HTML file.
 
 **English** · [简体中文](README_CN.md)
 
-[Get started](#quick-start) · [Features](#features) · [Development](#development) · [Releases](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases)
+[Get started](#quick-start) · [Features](#features) · [Development](#development) · [Releases](https://github.com/ifpj/Cli-Proxy-API-Management-Center/releases)
 
 </div>
 
@@ -36,9 +36,16 @@ From everyday configuration to troubleshooting, keep the essentials close at han
 
 ## Quick start
 
-The UI is bundled with [CLI Proxy API](https://github.com/router-for-me/CLIProxyAPI). No separate frontend deployment is needed for the standard setup.
+This fork of the [upstream panel](https://github.com/router-for-me/Cli-Proxy-API-Management-Center) removes referral links, featured relay placements and the proxy advertisement. Existing relay connections stay editable under AI Providers. Both regional Kimi sign-ins use the standard OAuth tiles.
 
-1. Start your CLI Proxy API service.
+1. Set `panel-github-repository` in the existing `management` block of `config.yaml`. Keep your other management settings.
+
+   ```yaml
+   management:
+     panel-github-repository: "https://github.com/ifpj/Cli-Proxy-API-Management-Center"
+   ```
+
+   With panel updates enabled, restart CLI Proxy API to fetch this fork's latest release.
 2. Open `http://<host>:<api_port>/management.html`.
 3. Enter your **management key** and connect.
 
@@ -97,7 +104,7 @@ Use `bun run preview` to preview locally. Prefer an HTTP server over opening the
 <details>
 <summary><strong>Release details</strong></summary>
 
-- Tags matching `vX.Y.Z` trigger [the release workflow](.github/workflows/release.yml).
+- Tags beginning with `v`, such as `v1.29.9-ifpj.1` trigger [the release workflow](.github/workflows/release.yml).
 - The UI version is injected at build time from `VERSION`, then git tags, then the package version, with `dev` as the final fallback.
 - Hash routing and an ES2020 build target keep deployment simple.
 
@@ -157,6 +164,6 @@ Use a trusted device or dedicated browser profile. Enable remote management only
 
 <div align="center">
 
-[CLI Proxy API](https://github.com/router-for-me/CLIProxyAPI) · [Report an issue](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/issues) · [MIT License](LICENSE)
+[CLI Proxy API](https://github.com/router-for-me/CLIProxyAPI) · [Upstream issues](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/issues) · [MIT License](LICENSE)
 
 </div>

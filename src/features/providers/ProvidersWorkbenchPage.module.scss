@@ -1,6 +1,6 @@
 @use '../../styles/mixins' as *;
 
-/* 页壳：纯布局，视觉细节在各组件的 colocated 模块里（与认证文件页同结构） */
+/* Page layout only. Each component owns its visual styles. */
 
 .page {
   display: flex;
@@ -17,15 +17,7 @@
   min-width: 0;
 }
 
-.quickStartStack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  max-width: 880px;
-}
-
-/* 首次引导：目录即页面 */
+/* Show the catalogue on first use. */
 .onboarding {
   display: flex;
   flex-direction: column;

@@ -111,7 +111,6 @@
   },
   "nav": {
     "dashboard": "儀表板",
-    "quick_start": "快速開始",
     "ai_providers": "AI 供應商",
     "auth_files": "驗證檔案",
     "oauth": "OAuth 登入",
@@ -131,7 +130,6 @@
   },
   "nav_meta": {
     "dashboard": "運行總覽",
-    "quick_start": "APIKEY.FUN 快速設定",
     "ai_providers": "上游模型路由",
     "auth_files": "Auth 檔案與憑證",
     "oauth": "OAuth 授權登入",
@@ -875,8 +873,6 @@
     "devin_callback_placeholder": "http://127.0.0.1:<伺服器連接埠>/devin/callback?code=...&state=...",
     "devin_callback_invalid": "請貼上完整的 http/https 回呼 URL，包含 state 和授權碼或錯誤資訊。",
     "devin_callback_state_mismatch": "此回呼不屬於目前的 Devin 登入。請使用本次授權的最終 URL，不要重複使用舊回呼。",
-    "recommended_provider_section": "推薦供應商",
-    "recommended_provider_badge": "推薦供應商",
     "other_oauth_providers": "其他 OAuth 供應商",
     "other_login_methods": "其他登入方式",
     "codex_oauth_title": "Codex OAuth",
@@ -949,7 +945,6 @@
     "kimi_ai_oauth_polling_error": "檢查驗證狀態失敗:",
     "kimi_oauth_title": "Kimi 中國站（kimi.com）",
     "kimi_oauth_button": "登入 Kimi 中國站",
-    "kimi_sign_up_button": "立即註冊",
     "kimi_oauth_hint": "僅限 kimi.com 中國站帳號；國際站帳號請使用 kimi.ai 入口。",
     "kimi_open_link": "開啟連結",
     "kimi_copy_link": "複製連結",
@@ -1004,10 +999,6 @@
     "remote_access_disabled": "遠端存取不支援此登入方式，請從本地（localhost）存取",
     "kimi_oauth_name": "Kimi 中國站",
     "kimi_ai_oauth_name": "Kimi 國際站",
-    "sponsor_site_china": "中國站",
-    "sponsor_site_international": "國際站",
-    "sponsor_kimi_caption": "裝置碼登入 · 兩站帳號互不相通",
-    "sponsor_sign_up": "註冊開放平台",
     "method_device": "裝置碼",
     "method_browser": "瀏覽器授權",
     "method_plugin": "插件",
@@ -1032,7 +1023,6 @@
     "login_proxy_clear": "清除",
     "login_proxy_invalid": "代理 URL 無效。請使用 http、https、socks5 或 socks5h 並填寫主機（socks5 需要連接埠），不能包含路徑或查詢參數。",
     "login_proxy_in_use": "本次登入透過代理",
-    "sign_up_prompt": "還沒有帳號？",
     "copied": "已複製",
     "login_another_account": "登入另一個帳號",
     "view_auth_files": "查看驗證檔案"
@@ -1508,7 +1498,6 @@
         "network": {
           "title": "網路設定",
           "proxy_url": "代理 URL",
-          "proxy_url_sponsor_hint": "沒有合適的代理？",
           "request_retry": "請求重試次數",
           "max_retry_credentials": "最大重試憑證數",
           "max_retry_credentials_hint": "留空表示不設定；設為 0 或負整數表示嘗試所有可用憑證。",
@@ -2248,7 +2237,6 @@
     },
     "categories": {
       "title": "供應商",
-      "quickFill": "快速接入",
       "activeCount": "{{active}}/{{total}} 活躍"
     },
     "providerNames": {
@@ -2283,10 +2271,6 @@
     "sponsor": {
       "protocolSummary": "Anthropic / OpenAI / Gemini / Codex API (Responses)",
       "detailHint": "{{provider}} 會按協議分別寫入對應的 API Key 設定,此處只做聚合管理。",
-      "registerLink": "點此註冊",
-      "registerNow": "立即註冊",
-      "dashboardLink": "控制面板",
-      "emptyRegisterHint": "尚未新增設定",
       "apiKeyHint": "此金鑰只會寫入目前選擇的分組/協議設定。",
       "usageCheck": "查詢額度",
       "usageChecking": "查詢中",
@@ -2521,15 +2505,10 @@
       "requests": "請求記錄"
     },
     "picker": {
-      "featured": "快速接入",
-      "featuredBadge": "推薦",
-      "oneKey": "一個 Key 接入 {{count}} 種協定",
       "official": "官方 API",
       "custom": "自訂",
-      "connect": "接入",
       "connected": "已接入 {{count}}",
-      "onboardingTitle": "接入第一個 AI 提供商",
-      "moreQuickConnect": "更多快速接入"
+      "onboardingTitle": "接入第一個 AI 提供商"
     }
   },
   "claude_reset": {

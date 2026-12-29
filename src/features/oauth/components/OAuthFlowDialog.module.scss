@@ -1,18 +1,17 @@
 @use '../../../styles/mixins' as *;
-@use '../sponsor' as *;
 
 /* ============================================================
- * 授权对话框：品牌头 → 步骤（打开授权页 / 设备码 / 回调）→ 底部实时状态条。
- * 主操作是墨色药丸；次操作描边药丸；遥测（链接、设备码、状态）一律 mono。
+ * The authorization dialog contains a header, sign-in steps and live status.
+ * Use filled and outlined actions with monospace links, device codes and status.
  * ============================================================ */
 
-/* ---------- 壳层：局部改写全局 modal 的头/体/脚与动效 ---------- */
+/* Modal layout and transitions */
 
 :global(.modal).dialog {
   border-radius: 18px;
   transform-origin: 50% 45%;
 
-  /* 全局 modal 是回弹放大 + 收缩到 0；这里换成 Premium 档：无回弹、退出更快 */
+  /* Replace the global bounce with a shorter exit. */
   &:global(.modal-entering) {
     animation: oauth-dialog-in 280ms var(--ease-out-strong, ease-out) both;
   }
@@ -61,7 +60,7 @@
   }
 }
 
-/* ---------- 品牌头 ---------- */
+/* Provider heading */
 
 .heading {
   display: flex;
@@ -114,7 +113,7 @@
   color: var(--text-tertiary);
 }
 
-/* ---------- 视图切换：容器先落定，内容随后 60ms 淡入（次级运动） ---------- */
+/* Fade in content 60ms after the container settles. */
 
 .view {
   animation: oauth-view-in 220ms var(--ease-out-strong, ease-out) 60ms backwards;
@@ -140,14 +139,14 @@
   color: var(--text-secondary);
 }
 
-/* 配置引导：标题 + 一句说明，紧贴成一组 */
+/* Keep the setup title and description together. */
 .setupCopy {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-/* 本次登录走的代理：步骤上方的一行状态，凭据已脱敏 */
+/* Show the proxy above the steps with credentials masked. */
 .proxyNote {
   display: flex;
   align-items: baseline;
@@ -168,29 +167,6 @@
   overflow-wrap: anywhere;
 }
 
-.signUpPrompt {
-  color: var(--text-tertiary);
-}
-
-.inlineLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-left: 2px;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--text-primary) 30%, transparent);
-  text-underline-offset: 3px;
-  border-radius: 4px;
-  transition: text-decoration-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
-
-  &:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-  }
-}
-
 .alert {
   padding: 10px 12px;
   border-radius: 10px;
@@ -202,7 +178,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- 步骤：mono 序号 + 细竖轨 ---------- */
+/* Numbered steps */
 
 .steps {
   counter-reset: oauth-step;
@@ -225,7 +201,7 @@
     padding-bottom: 0;
   }
 
-  /* 竖轨连到下一个序号 */
+  /* Connect the next step number. */
   &:not(:last-child)::before {
     content: '';
     position: absolute;
@@ -299,7 +275,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- 授权链接 ---------- */
+/* Authorization link */
 
 .urlField {
   display: flex;
@@ -355,7 +331,7 @@
   }
 }
 
-/* ---------- 设备码 ---------- */
+/* Device code */
 
 .codeRow {
   display: flex;
@@ -378,7 +354,7 @@
   user-select: all;
 }
 
-/* ---------- 回调 ---------- */
+/* Callback */
 
 .callbackRow {
   display: flex;
@@ -417,7 +393,7 @@
   color: var(--viz-success);
 }
 
-/* ---------- 按钮 ---------- */
+/* Buttons */
 
 %pill {
   @include button-reset;
@@ -459,7 +435,7 @@
   }
 }
 
-/* 墨色药丸（深色主题自动反相） */
+/* Invert the primary button in dark mode. */
 .primary {
   @extend %pill;
   background: var(--primary-solid);
@@ -496,10 +472,6 @@
     background: var(--bg-tertiary);
     color: var(--text-primary);
   }
-
-  .inlineLink:hover {
-    text-decoration-color: currentColor;
-  }
 }
 
 .spinning {
@@ -512,7 +484,7 @@
   }
 }
 
-/* ---------- 底部状态条 ---------- */
+/* Live status */
 
 .statusBar {
   display: flex;
@@ -549,7 +521,7 @@
   border-radius: 50%;
   background: currentColor;
 
-  /* 轮询中的呼吸环：说明系统正在等，而不是卡住 */
+  /* Pulse while polling for authorization. */
   &::after {
     content: '';
     position: absolute;
@@ -588,7 +560,7 @@
   text-align: right;
 }
 
-/* ---------- 成功 ---------- */
+/* Success */
 
 .result {
   display: flex;
@@ -661,48 +633,7 @@
   margin-top: 14px;
 }
 
-/* ---------- 赞助商对话框（Kimi）：延续卡片的品牌蓝 ---------- */
-
-:global(.modal).sponsorDialog {
-  background:
-    radial-gradient(90% 60% at 100% 0%, sponsor-tint(12%), transparent 60%), var(--bg-primary);
-
-  /* 与赞助卡一致：图标自带圆角方块，直接铺满，不再套一层描边容器 */
-  .headingGlyph {
-    border: 0;
-    background: none;
-    overflow: hidden;
-  }
-
-  .headingImage {
-    width: 44px;
-    height: 44px;
-  }
-
-  .primary {
-    background: #{$sponsor-blue-strong};
-    color: #fff;
-  }
-
-  .primary:focus-visible,
-  .inlineLink:focus-visible {
-    outline-color: #{$sponsor-blue};
-  }
-
-  .inlineLink {
-    color: sponsor-ink();
-    text-decoration-color: sponsor-tint(40%);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :global(.modal).sponsorDialog .primary:hover:not(:disabled) {
-    background: #{$sponsor-blue-strong-hover};
-    box-shadow: 0 10px 22px -10px sponsor-tint(70%);
-  }
-}
-
-/* ---------- 窄屏 ---------- */
+/* Narrow screens */
 
 @include mobile {
   :global(.modal).dialog {
@@ -727,7 +658,7 @@
     flex-direction: column;
   }
 
-  /* 纵向堆叠时 flex: 1 会沿主轴压扁输入框 */
+  /* Avoid shrinking the input along the vertical flex axis. */
   .callbackInput {
     flex: none;
   }

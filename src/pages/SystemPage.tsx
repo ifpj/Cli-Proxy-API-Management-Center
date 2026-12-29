@@ -81,7 +81,7 @@ const resources = [
     label: 'system_info.link_main_repo',
   },
   {
-    href: 'https://github.com/router-for-me/Cli-Proxy-API-Management-Center',
+    href: 'https://github.com/ifpj/Cli-Proxy-API-Management-Center',
     Icon: IconCode,
     label: 'system_info.link_webui_repo',
   },

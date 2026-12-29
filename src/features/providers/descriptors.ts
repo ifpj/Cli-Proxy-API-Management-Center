@@ -18,7 +18,7 @@ export interface ProviderDescriptor {
   supportsWebsockets: boolean;
   supportsCloak: boolean;
   supportsApiKeyEntries: boolean;
-  /** Sheet 默认宽度 */
+  /** Default sheet width. */
   sheetSize: 'md' | 'lg' | 'xl';
 }
 
@@ -328,7 +328,6 @@ export const getProviderModelCapabilities = (brand: ProviderBrand): ProviderMode
 });
 
 export const PROVIDER_BRAND_ORDER: ProviderBrand[] = [
-  'kimi',
   'gemini',
   'interactions',
   'codex',
@@ -336,6 +335,7 @@ export const PROVIDER_BRAND_ORDER: ProviderBrand[] = [
   'xai',
   'claude',
   'vertex',
+  'kimi',
   'openaiCompatibility',
   'apikeyFun',
   'fennoAI',

@@ -1,5 +1,5 @@
-// 配置页文案取舍（安静界面）：哪些说明删掉、哪些收进 InfoTip、哪些必须常驻可见。
-// 静态标记只能验证结构与关联，不能验证悬停/聚焦行为。
+// Check which settings use visible descriptions or InfoTips.
+// Static markup covers structure and associations only.
 
 import { describe, expect, test } from 'bun:test';
 import { createElement, type ComponentType } from 'react';
@@ -15,7 +15,6 @@ import { SectionLogging } from '@/features/config/components/sections/SectionLog
 import { SectionNetwork } from '@/features/config/components/sections/SectionNetwork';
 import { SectionPayload } from '@/features/config/components/sections/SectionPayload';
 import { SectionStreaming } from '@/features/config/components/sections/SectionStreaming';
-import { SPONSORS } from '@/features/config/sponsors';
 
 const translations = i18n.cloneInstance({ lng: 'en' });
 const render = (element: ReturnType<typeof createElement>) =>
@@ -60,22 +59,15 @@ describe('section headers', () => {
   }
 });
 
-describe('proxy URL sponsor', () => {
-  test('stays a visible, keyboard-reachable link outside the input description', () => {
-    const sponsor = SPONSORS[0];
-    expect(sponsor).toBeDefined();
+describe('proxy URL field', () => {
+  test('allows editing the proxy without third-party links', () => {
     for (const Section of [SectionCommon, SectionNetwork]) {
       const row = rowOf(
         renderSection(Section as ComponentType<Record<string, unknown>>),
         'proxyUrl'
       );
-      const link = row.match(/<a\b[^>]*>/)?.[0] ?? '';
-      expect(link).toContain(`href="${escapeText(sponsor.url)}"`);
-      expect(link).toContain('rel="noopener noreferrer sponsored"');
-      expect(row).toContain(t('sections.network.proxy_url_sponsor_hint'));
-      // No tooltip holding a link, and nothing visually hidden around it.
-      expect(row).not.toContain('data-info-tip');
-      expect(row).not.toContain('visually-hidden');
+      expect(row).not.toMatch(/<a\b/);
+      expect(row).toContain('socks5://');
       const input = row.match(/<input\b[^>]*>/)?.[0] ?? '';
       expect(input).not.toContain('aria-describedby');
     }

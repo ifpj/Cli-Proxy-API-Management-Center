@@ -9,8 +9,6 @@ export const modelGoDefinition: SponsorProviderDefinition = {
   brand: 'modelGo',
   displayName: 'ModelGo',
   providerName: 'modelgo',
-  affiliateUrl:
-    'https://modelgo.ai/?utm_source=cliproxyapi&utm_medium=sponsorship&utm_content=app&campaign_id=cliproxyapi&ad_group_id=app',
   protocols: ['openai', 'claude', 'codex'],
   protocolLabels: ['openai', 'anthropic', 'codexResponses'],
   defaultProtocol: 'openai',

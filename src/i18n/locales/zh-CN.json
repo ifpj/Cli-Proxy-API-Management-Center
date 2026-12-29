@@ -111,7 +111,6 @@
   },
   "nav": {
     "dashboard": "仪表盘",
-    "quick_start": "快速开始",
     "ai_providers": "AI 提供商",
     "auth_files": "认证文件",
     "oauth": "OAuth 登录",
@@ -131,7 +130,6 @@
   },
   "nav_meta": {
     "dashboard": "运行总览",
-    "quick_start": "快速配置",
     "ai_providers": "上游模型路由",
     "auth_files": "Auth 文件与凭证",
     "oauth": "OAuth 授权登录",
@@ -875,8 +873,6 @@
     "devin_callback_placeholder": "http://127.0.0.1:<服务器端口>/devin/callback?code=...&state=...",
     "devin_callback_invalid": "请粘贴完整的 http/https 回调 URL，包含 state 和授权码或错误信息。",
     "devin_callback_state_mismatch": "此回调不属于当前 Devin 登录。请使用本次授权的最终 URL，不要复用旧回调。",
-    "recommended_provider_section": "推荐提供商",
-    "recommended_provider_badge": "推荐提供商",
     "other_oauth_providers": "其他 OAuth 提供商",
     "other_login_methods": "其他登录方式",
     "codex_oauth_title": "Codex OAuth",
@@ -949,7 +945,6 @@
     "kimi_ai_oauth_polling_error": "检查认证状态失败:",
     "kimi_oauth_title": "Kimi 国内站（kimi.com）",
     "kimi_oauth_button": "登录 Kimi 国内站",
-    "kimi_sign_up_button": "立即注册",
     "kimi_oauth_hint": "仅限 kimi.com 国内站账号；国际站账号请使用 kimi.ai 入口。",
     "kimi_open_link": "打开链接",
     "kimi_copy_link": "复制链接",
@@ -1006,10 +1001,6 @@
     "remote_access_disabled": "远程访问不支持此登录方式，请从本地 (localhost) 访问",
     "kimi_oauth_name": "Kimi 国内站",
     "kimi_ai_oauth_name": "Kimi 国际站",
-    "sponsor_site_china": "国内站",
-    "sponsor_site_international": "国际站",
-    "sponsor_kimi_caption": "设备码登录 · 两站账号互不相通",
-    "sponsor_sign_up": "注册开放平台",
     "method_device": "设备码",
     "method_browser": "浏览器授权",
     "method_plugin": "插件",
@@ -1034,7 +1025,6 @@
     "login_proxy_clear": "清除",
     "login_proxy_invalid": "代理 URL 无效。请使用 http、https、socks5 或 socks5h 并填写主机（socks5 需要端口），不能包含路径或查询参数。",
     "login_proxy_in_use": "本次登录通过代理",
-    "sign_up_prompt": "还没有账号？",
     "copied": "已复制"
   },
   "stats": {
@@ -1508,7 +1498,6 @@
         "network": {
           "title": "网络配置",
           "proxy_url": "代理 URL",
-          "proxy_url_sponsor_hint": "没有合适的代理？",
           "request_retry": "请求重试次数",
           "max_retry_credentials": "最大重试凭证数",
           "max_retry_credentials_hint": "留空表示不设置；设为 0 或负整数表示尝试所有可用凭证。",
@@ -2248,7 +2237,6 @@
     },
     "categories": {
       "title": "提供商",
-      "quickFill": "快速接入",
       "activeCount": "{{active}}/{{total}} 活跃"
     },
     "providerNames": {
@@ -2283,10 +2271,6 @@
     "sponsor": {
       "protocolSummary": "Anthropic / OpenAI / Gemini / Codex API (Responses)",
       "detailHint": "{{provider}} 会按协议分别写入对应的 API Key 配置,这里只做聚合管理。",
-      "registerLink": "点此注册",
-      "registerNow": "立即注册",
-      "dashboardLink": "控制面板",
-      "emptyRegisterHint": "尚未添加配置",
       "apiKeyHint": "此 Key 只会写入当前选择的分组/协议配置。",
       "usageCheck": "查询额度",
       "usageChecking": "查询中",
@@ -2521,15 +2505,10 @@
       "requests": "请求记录"
     },
     "picker": {
-      "featured": "快速接入",
-      "featuredBadge": "推荐",
-      "oneKey": "一个 Key 接入 {{count}} 种协议",
       "official": "官方 API",
       "custom": "自定义",
-      "connect": "接入",
       "connected": "已接入 {{count}}",
-      "onboardingTitle": "接入第一个 AI 提供商",
-      "moreQuickConnect": "更多快速接入"
+      "onboardingTitle": "接入第一个 AI 提供商"
     }
   },
   "claude_reset": {

@@ -35,19 +35,17 @@ export interface OAuthFlowDialogProps {
   providerId: string;
   heading: DialogHeading;
   state: ProviderFlowState;
-  /** 提供商专属文案：`auth_login.<id>_<suffix>` 或插件模板。 */
+  /** Use auth_login.<id>_<suffix> or a plugin template. */
   text: (suffix: string) => string;
   supportsCallback: boolean;
-  /** 提供商专属的登录注意事项，挂在「打开授权页」步骤标题后的 InfoTip 里。 */
+  /** Show provider-specific notes in an InfoTip on the authorization step. */
   signInNote?: string;
-  /** 赞助商：品牌蓝主按钮 + 顶部的注册链接行。 */
-  sponsor?: { url: string; label: string };
   onStart: () => void;
   onCancel: () => void;
   onCallbackChange: (value: string) => void;
   onCallbackSubmit: () => void;
   onViewAuthFiles: () => void;
-  /** 前往配置页补齐缺失的必填项（state.missingConfigField）。 */
+  /** Open the missing field in the configuration editor. */
   onConfigure: (fieldId: string) => void;
   onClose: () => void;
 }
@@ -61,7 +59,7 @@ export function OAuthFlowDialog(props: OAuthFlowDialogProps) {
       open={open}
       onClose={onClose}
       width={500}
-      className={props.sponsor ? `${styles.dialog} ${styles.sponsorDialog}` : styles.dialog}
+      className={styles.dialog}
       title={<DialogTitle {...heading} />}
       footer={view === 'flow' ? <FlowStatusBar {...props} /> : undefined}
     >
@@ -69,20 +67,6 @@ export function OAuthFlowDialog(props: OAuthFlowDialogProps) {
         {view === 'success' ? <SuccessView {...props} /> : <FlowBody {...props} view={view} />}
       </div>
     </Modal>
-  );
-}
-
-/** 赞助商的注册入口：链接不能藏进提示气泡（键盘够不到），所以单独成行常驻。 */
-function SponsorSignUp({ sponsor }: { sponsor: { url: string; label: string } }) {
-  const { t } = useTranslation();
-  return (
-    <p className={styles.hint}>
-      <span className={styles.signUpPrompt}>{t('auth_login.sign_up_prompt')}</span>{' '}
-      <a className={styles.inlineLink} href={sponsor.url} target="_blank" rel="noopener noreferrer">
-        {sponsor.label}
-        <IconExternalLink size={11} aria-hidden="true" />
-      </a>
-    </p>
   );
 }
 
@@ -115,7 +99,6 @@ function FlowBody(props: OAuthFlowDialogProps & { view: Exclude<FlowView, 'succe
   if (view !== 'flow') {
     return (
       <div className={styles.stack}>
-        {props.sponsor && <SponsorSignUp sponsor={props.sponsor} />}
         {view === 'failed' && (
           <div className={styles.alert} role="alert">
             {text('oauth_status_error')} {state.error || ''}
@@ -132,7 +115,6 @@ function FlowBody(props: OAuthFlowDialogProps & { view: Exclude<FlowView, 'succe
 
   return (
     <div className={styles.stack}>
-      {props.sponsor && <SponsorSignUp sponsor={props.sponsor} />}
       {state.proxyUrl && (
         <p className={styles.proxyNote}>
           <span>{t('auth_login.login_proxy_in_use')}</span>
@@ -180,7 +162,7 @@ function Step({
 }: {
   title: string;
   titleFor?: string;
-  /** 只在需要时才读的补充说明：标题后的 InfoTip。 */
+  /** Optional InfoTip after the step heading. */
   note?: string;
   aside?: ReactNode;
   children: ReactNode;
@@ -198,7 +180,7 @@ function Step({
       <div className={styles.stepBody}>
         <div className={styles.stepHead}>
           {note ? (
-            // InfoTip 自带前导间距：与标题同处一个行内容器，不吃 stepHead 的 flex gap
+            // InfoTip supplies its own spacing. Keep it inline to avoid the flex gap.
             <span>
               {titleElement}
               <InfoTip content={note} label={title} />
@@ -339,7 +321,7 @@ function FlowStatusBar({ providerId, state, text, onStart, onCancel }: OAuthFlow
   const isDevin = providerId === 'devin';
   const failed = state.status === 'error';
   const generating = !failed && !state.url;
-  // Devin 会话在服务端可能仍挂着：必须先取消才能重开
+  // Cancel any pending server-side Devin session before restarting.
   const canCancel = isDevin && Boolean(state.state);
 
   return (

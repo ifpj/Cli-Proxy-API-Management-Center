@@ -4,7 +4,7 @@ import type { ProviderFlowState } from '../hooks/useOAuthFlows';
 import { BrandGlyph } from './BrandGlyph';
 import styles from './ProviderTile.module.scss';
 
-/** 首屏磁贴级联：起点让位给头部（140ms），级差 30ms，整组封顶 360ms。 */
+/** Stagger tiles by 30ms after the header, with a 360ms cap. */
 const TILE_BASE_DELAY_MS = 140;
 const TILE_STAGGER_MS = 30;
 const TILE_MAX_DELAY_MS = 360;
@@ -20,9 +20,8 @@ export interface ProviderTileProps {
 }
 
 /**
- * 提供商磁贴：整块可点（stretched button），点击即开始登录并打开授权对话框。
- * 副行平时说明登录方式，登录进行中改为实时状态 —— 对话框关着也能看到后台进度。
- * 赞助商不走磁贴，见 SponsorCard。
+ * Clicking anywhere on the tile starts sign-in and opens the authorization dialog.
+ * The subtitle switches to live status so progress remains visible after closing the dialog.
  */
 export function ProviderTile({
   label,
@@ -34,7 +33,7 @@ export function ProviderTile({
   onOpen,
 }: ProviderTileProps) {
   const captionId = useId();
-  // 挂载时捕获延迟：之后的重渲染（状态轮询）不重播入场
+  // Capture the delay on mount so polling does not restart the animation.
   const [enterDelay] = useState(
     () => `${Math.min(TILE_BASE_DELAY_MS + index * TILE_STAGGER_MS, TILE_MAX_DELAY_MS)}ms`
   );

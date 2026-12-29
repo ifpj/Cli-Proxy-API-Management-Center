@@ -2,7 +2,7 @@
 
 <img src="./logo.jpg" alt="CLI Proxy API" width="144">
 
-# CLI Proxy API 管理中心
+# CLI Proxy API 管理中心 · 去广告版
 
 **运行状态，一目了然。服务配置，尽在掌握。**
 
@@ -15,7 +15,7 @@
 
 [English](README.md) · **简体中文**
 
-[快速开始](#快速开始) · [功能一览](#功能一览) · [本地开发](#本地开发) · [下载发布版本](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases)
+[快速开始](#快速开始) · [功能一览](#功能一览) · [本地开发](#本地开发) · [下载发布版本](https://github.com/ifpj/Cli-Proxy-API-Management-Center/releases)
 
 </div>
 
@@ -36,9 +36,16 @@
 
 ## 快速开始
 
-[CLI Proxy API](https://github.com/router-for-me/CLIProxyAPI) 已内置 Web UI，常规使用无需单独部署前端。
+本版本基于[上游面板](https://github.com/router-for-me/Cli-Proxy-API-Management-Center)，移除了推广注册链接、中转商推荐位和代理广告。已配置的中转连接仍可在「AI 提供商」中编辑。Kimi 国内站和国际站均使用普通 OAuth 登录入口。
 
-1. 启动 CLI Proxy API 服务。
+1. 在 `config.yaml` 现有的 `management` 配置中设置 `panel-github-repository`，保留其他管理设置。
+
+   ```yaml
+   management:
+     panel-github-repository: "https://github.com/ifpj/Cli-Proxy-API-Management-Center"
+   ```
+
+   启用面板自动更新后，重启 CLI Proxy API 即可拉取本仓库的最新发布版。
 2. 打开 `http://<host>:<api_port>/management.html`。
 3. 输入 **管理密钥** 并连接。
 
@@ -97,7 +104,7 @@ bun run build
 <details>
 <summary><strong>发布细节</strong></summary>
 
-- `vX.Y.Z` 格式的标签会触发[发布工作流](.github/workflows/release.yml)。
+- 以 `v` 开头的标签（如 `v1.29.9-ifpj.1`）会触发[发布工作流](.github/workflows/release.yml)。
 - UI 版本在构建时注入，依次取自 `VERSION`、git tag、package 版本，最终回退为 `dev`。
 - 使用 Hash 路由与 ES2020 构建目标，保持部署简单。
 
@@ -157,6 +164,6 @@ bun run dev
 
 <div align="center">
 
-[CLI Proxy API](https://github.com/router-for-me/CLIProxyAPI) · [反馈问题](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/issues) · [MIT 许可证](LICENSE)
+[CLI Proxy API](https://github.com/router-for-me/CLIProxyAPI) · [上游问题](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/issues) · [MIT 许可证](LICENSE)
 
 </div>
