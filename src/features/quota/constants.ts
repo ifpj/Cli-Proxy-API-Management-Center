@@ -1,6 +1,6 @@
 import type { QuotaProviderType } from './providers/types';
 
-/** The All tab uses the provider tab order for its default grouping. */
+/** The All tab groups files in tab order before applying the selected sort. */
 export const QUOTA_TAB_ORDER: readonly QuotaProviderType[] = [
   'claude',
   'antigravity',
@@ -19,8 +19,8 @@ export type QuotaTabId = 'all' | QuotaProviderType;
 /** The page size also caps the number of concurrent quota refreshes. */
 export const QUOTA_PAGE_SIZE = 20;
 
-/** Display order of the quota sort options. */
-export const QUOTA_SORT_MODES = ['default', 'soonest', 'priority'] as const;
+/** Keep the stored 'default' value for sessions that selected provider and filename order. */
+export const QUOTA_SORT_MODES = ['priority', 'soonest', 'default'] as const;
 
 export type QuotaSortMode = (typeof QUOTA_SORT_MODES)[number];
 

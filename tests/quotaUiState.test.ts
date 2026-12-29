@@ -7,7 +7,7 @@
  */
 
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
-import { readQuotaUiState, writeQuotaUiState } from '@/features/quota/uiState';
+import { readQuotaSortMode, readQuotaUiState, writeQuotaUiState } from '@/features/quota/uiState';
 
 const KEY = 'quotaPage.uiState';
 
@@ -46,10 +46,19 @@ afterAll(() => {
 });
 
 describe('quota ui state', () => {
+  test('uses priority when a session has no valid sort preference', () => {
+    expect(readQuotaSortMode()).toBe('priority');
+    writeQuotaUiState({ tab: 'codex' });
+    expect(readQuotaSortMode()).toBe('priority');
+    storage.setItem(KEY, JSON.stringify({ sortMode: 'unknown' }));
+    expect(readQuotaSortMode()).toBe('priority');
+  });
+
   for (const sortMode of ['default', 'soonest', 'priority'] as const) {
     test('round-trips the selected tab with ' + sortMode + ' sorting', () => {
       writeQuotaUiState({ tab: 'codex', sortMode });
       expect(readQuotaUiState()).toEqual({ tab: 'codex', sortMode });
+      expect(readQuotaSortMode()).toBe(sortMode);
     });
   }
 

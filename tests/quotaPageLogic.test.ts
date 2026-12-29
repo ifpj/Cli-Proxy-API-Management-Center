@@ -12,6 +12,7 @@ import {
   sortQuotaEntries,
   type QuotaFileEntry,
 } from '@/features/quota/logic';
+import { normalizeAuthFilesResponse } from '@/services/api/authFiles';
 import type { AuthFileItem } from '@/types';
 
 const file = (name: string, provider: string, extra: Partial<AuthFileItem> = {}): AuthFileItem =>
@@ -197,7 +198,25 @@ describe('sortQuotaEntries', () => {
   const resolver = (instants: Record<string, number>) => (entry: QuotaFileEntry) =>
     instants[entry.file.name] ?? null;
 
-  test('default mode preserves order but returns a new array', () => {
+  test('groups by provider tab and then by filename in the original sort mode', () => {
+    const { files } = normalizeAuthFilesResponse({
+      files: [
+        file('z.json', 'claude'),
+        file('a.json', 'codex', { priority: 15 }),
+        file('b.json', 'claude'),
+      ],
+    });
+    const grouped = classifyQuotaFiles(files);
+    expect(byName(sortQuotaEntries(grouped, 'default', () => null))).toEqual([
+      'b.json',
+      'z.json',
+      'a.json',
+    ]);
+    const claude = filterEntriesByTab(grouped, 'claude');
+    expect(byName(sortQuotaEntries(claude, 'default', () => null))).toEqual(['b.json', 'z.json']);
+  });
+
+  test('provider order preserves the input order but returns a new array', () => {
     const sorted = sortQuotaEntries(entries, 'default', () => 1);
     expect(byName(sorted)).toEqual(byName(entries));
     expect(sorted).not.toBe(entries);

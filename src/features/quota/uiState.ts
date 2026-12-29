@@ -5,7 +5,7 @@ import {
   type QuotaTabId,
 } from './constants';
 
-/** 额度页 UI 偏好：会话级持久化（sessionStorage），跨会话不携带。 */
+/** Quota preferences last for the current browser session. */
 export type QuotaUiState = {
   tab?: QuotaTabId;
   sortMode?: QuotaSortMode;
@@ -37,6 +37,8 @@ export const readQuotaUiState = (): QuotaUiState | null => {
     return null;
   }
 };
+
+export const readQuotaSortMode = (): QuotaSortMode => readQuotaUiState()?.sortMode ?? 'priority';
 
 /**
  * Merge into whatever is already stored.
