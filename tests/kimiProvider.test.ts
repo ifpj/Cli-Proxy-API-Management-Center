@@ -2,24 +2,11 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import {
   buildCodexResponsesEndpoint,
   buildOpenAIChatCompletionsEndpoint,
-} from '../src/components/providers/utils';
-import {
-  KIMI_ANTHROPIC_BASE_URL,
-  KIMI_DOMESTIC_ANTHROPIC_BASE_URL,
-  KIMI_DOMESTIC_BASE_URL,
-  KIMI_DOMESTIC_OPENAI_BASE_URL,
-  KIMI_LEGACY_OPENAI_BASE_URL,
-  KIMI_OPENAI_BASE_URL,
-  buildKimiRaw,
-  getKimiProtocolUrls,
-  isKimiClaudeProvider,
-  isKimiCodexProvider,
-  isKimiOpenAIProvider,
-  resolveKimiBaseUrl,
-} from '../src/features/providers/kimi';
-import { getSponsorProviderDefinition } from '../src/features/providers/sponsorDefinitions';
-import { apiCallApi } from '../src/services/api/apiCall';
-import { modelsApi } from '../src/services/api/models';
+} from '@/components/providers/utils';
+import { buildProviderGroups } from '@/features/providers/useProviderWorkbench';
+import { apiCallApi } from '@/services/api/apiCall';
+import { modelsApi } from '@/services/api/models';
+import { normalizeConfigResponse } from '@/services/api/transformers';
 
 const originalApiCallRequest = apiCallApi.request;
 
@@ -27,121 +14,84 @@ afterEach(() => {
   apiCallApi.request = originalApiCallRequest;
 });
 
-describe('Kimi provider', () => {
-  test('defaults to the domestic OpenAI-compatible, Claude, and Responses endpoints', () => {
-    expect(getKimiProtocolUrls(undefined)).toEqual({
-      openai: 'https://api.moonshot.cn/v1',
-      anthropic: 'https://api.moonshot.cn/anthropic',
-      codex: 'https://api.moonshot.cn/v1',
-      gemini: '',
-    });
-    expect(getKimiProtocolUrls(KIMI_OPENAI_BASE_URL)).toEqual({
-      openai: 'https://api.moonshot.ai/v1',
-      anthropic: 'https://api.moonshot.ai/anthropic',
-      codex: 'https://api.moonshot.ai/v1',
-      gemini: '',
-    });
-    expect(buildOpenAIChatCompletionsEndpoint(KIMI_OPENAI_BASE_URL)).toBe(
-      'https://api.moonshot.ai/v1/chat/completions'
-    );
-    expect(buildCodexResponsesEndpoint(KIMI_OPENAI_BASE_URL)).toBe(
-      'https://api.moonshot.ai/v1/responses'
-    );
-    expect(getSponsorProviderDefinition('kimi').protocols).toEqual(['openai', 'claude', 'codex']);
+describe('Moonshot API key connections', () => {
+  test('the empty provider catalogue has no dedicated Kimi entry', () => {
+    expect(buildProviderGroups({}).map((group) => group.id)).not.toContain('kimi');
   });
 
-  test('offers overseas and domestic URLs and maps the domestic protocol endpoints', () => {
-    expect(
-      getSponsorProviderDefinition('kimi').baseUrlOptions.map(({ id, baseUrl }) => ({
-        id,
-        baseUrl,
-      }))
-    ).toEqual([
-      { id: 'domestic', baseUrl: KIMI_DOMESTIC_OPENAI_BASE_URL },
-      { id: 'overseas', baseUrl: KIMI_OPENAI_BASE_URL },
-    ]);
-    expect(resolveKimiBaseUrl(undefined)).toBe(KIMI_DOMESTIC_OPENAI_BASE_URL);
-    expect(resolveKimiBaseUrl(KIMI_DOMESTIC_BASE_URL)).toBe(KIMI_DOMESTIC_OPENAI_BASE_URL);
-    expect(resolveKimiBaseUrl(KIMI_LEGACY_OPENAI_BASE_URL)).toBe(KIMI_OPENAI_BASE_URL);
-    expect(resolveKimiBaseUrl(KIMI_DOMESTIC_ANTHROPIC_BASE_URL)).toBe(
-      KIMI_DOMESTIC_OPENAI_BASE_URL
-    );
-    expect(getKimiProtocolUrls(KIMI_DOMESTIC_OPENAI_BASE_URL)).toEqual({
-      openai: 'https://api.moonshot.cn/v1',
-      anthropic: 'https://api.moonshot.cn/anthropic',
-      codex: 'https://api.moonshot.cn/v1',
-      gemini: '',
-    });
-  });
-
-  test('discovers models through the versioned OpenAI endpoint', async () => {
-    let requestedUrl = '';
-    apiCallApi.request = (async (payload) => {
-      requestedUrl = payload.url;
-      return { statusCode: 200, header: {}, bodyText: '', body: { data: [] } };
-    }) as typeof apiCallApi.request;
-
-    await modelsApi.fetchModelsViaApiCall(KIMI_OPENAI_BASE_URL, 'test-key');
-
-    expect(requestedUrl).toBe('https://api.moonshot.ai/v1/models');
-  });
-
-  test('recognizes Kimi configs only by supported protocol endpoint', () => {
-    expect(
-      isKimiOpenAIProvider({
-        name: 'Kimi',
-        baseUrl: 'https://custom.example.com',
-      })
-    ).toBeFalse();
-    expect(
-      isKimiOpenAIProvider({
-        name: 'moonshot',
-        baseUrl: `${KIMI_OPENAI_BASE_URL}/`,
-      })
-    ).toBeTrue();
-    expect(
-      isKimiOpenAIProvider({
-        name: 'legacy-moonshot',
-        baseUrl: KIMI_LEGACY_OPENAI_BASE_URL,
-      })
-    ).toBeTrue();
-    expect(
-      isKimiOpenAIProvider({
-        name: 'domestic-moonshot',
-        baseUrl: KIMI_DOMESTIC_OPENAI_BASE_URL,
-      })
-    ).toBeTrue();
-    expect(
-      isKimiClaudeProvider({ apiKey: 'sk-test', baseUrl: KIMI_ANTHROPIC_BASE_URL })
-    ).toBeTrue();
-    expect(
-      isKimiClaudeProvider({ apiKey: 'sk-test', baseUrl: KIMI_DOMESTIC_ANTHROPIC_BASE_URL })
-    ).toBeTrue();
-    expect(isKimiCodexProvider({ apiKey: 'sk-test', baseUrl: KIMI_OPENAI_BASE_URL })).toBeTrue();
-    expect(
-      isKimiCodexProvider({ apiKey: 'sk-test', baseUrl: KIMI_DOMESTIC_OPENAI_BASE_URL })
-    ).toBeTrue();
-  });
-
-  test('aggregates only the Kimi OpenAI-compatible, Claude, and Responses configs', () => {
-    const raw = buildKimiRaw({
-      openaiCompatibility: [
-        { name: 'kimi', baseUrl: KIMI_OPENAI_BASE_URL },
-        { name: 'other', baseUrl: 'https://example.com' },
-      ],
-      claudeApiKeys: [
-        { apiKey: 'kimi-key', baseUrl: KIMI_ANTHROPIC_BASE_URL },
-        { apiKey: 'other-key', baseUrl: 'https://api.anthropic.com' },
-      ],
-      codexApiKeys: [
-        { apiKey: 'kimi-response-key', baseUrl: KIMI_OPENAI_BASE_URL },
-        { apiKey: 'other-response-key', baseUrl: 'https://example.com/v1' },
-      ],
+  for (const origin of ['https://api.moonshot.cn', 'https://api.moonshot.ai']) {
+    test(origin + ' keeps each connection in its configured protocol editor', () => {
+      const endpoint = origin + '/v1';
+      const config = normalizeConfigResponse({
+        'api-keys': {
+          'openai-compatibility': [
+            { name: 'other', 'base-url': 'https://other.invalid', keys: [{ 'api-key': 'a' }] },
+            {
+              name: 'kimi',
+              'base-url': endpoint,
+              prefix: 'moon',
+              priority: 7,
+              keys: [{ 'api-key': 'fixture-openai' }],
+              models: [{ name: 'kimi-k2', alias: 'chat' }],
+            },
+          ],
+          claude: [
+            {
+              name: 'claude-pool',
+              'base-url': origin + '/anthropic',
+              keys: [{ 'api-key': 'fixture-claude' }],
+            },
+          ],
+          codex: [
+            { name: 'codex-pool', 'base-url': endpoint, keys: [{ 'api-key': 'fixture-codex' }] },
+          ],
+        },
+      });
+      const groups = buildProviderGroups(config);
+      const openAI = groups.find((group) => group.id === 'openaiCompatibility')!;
+      expect(openAI.resources).toHaveLength(2);
+      expect(openAI.resources[1]).toMatchObject({
+        selector: { brand: 'openaiCompatibility', name: 'kimi', index: 1 },
+        baseUrl: endpoint,
+        prefix: 'moon',
+        priority: 7,
+      });
+      expect(openAI.resources[1].raw).toBe(config.openaiCompatibility![1]);
+      for (const brand of ['claude', 'codex'] as const) {
+        const group = groups.find((item) => item.id === brand)!;
+        expect(group.nativeSections).toHaveLength(1);
+        expect(group.nativeSections![0].members[0].selector).toMatchObject({ brand, index: 0 });
+        expect(group.resources[0].raw).toBe(
+          brand === 'claude' ? config.claudeApiKeys![0] : config.codexApiKeys![0]
+        );
+      }
+      expect(groups.flatMap((group) => group.resources)).toHaveLength(4);
     });
 
-    expect(raw.openai.map((item) => item.index)).toEqual([0]);
-    expect(raw.claude.map((item) => item.index)).toEqual([0]);
-    expect(raw.codex.map((item) => item.index)).toEqual([0]);
-    expect(raw.gemini).toEqual([]);
-  });
+    test(origin + ' keeps the legacy base URL and the user-supplied name', () => {
+      const groups = buildProviderGroups({
+        openaiCompatibility: [
+          { name: 'custom', baseUrl: origin, apiKeyEntries: [{ apiKey: 'fixture' }] },
+        ],
+      });
+      expect(groups.find((group) => group.id === 'openaiCompatibility')!.resources).toMatchObject([
+        { name: 'custom', baseUrl: origin },
+      ]);
+    });
+
+    test(origin + ' uses standard chat, responses and model discovery endpoints', async () => {
+      const endpoint = origin + '/v1';
+      expect(buildOpenAIChatCompletionsEndpoint(endpoint)).toBe(endpoint + '/chat/completions');
+      expect(buildCodexResponsesEndpoint(endpoint)).toBe(endpoint + '/responses');
+
+      let requestedUrl = '';
+      apiCallApi.request = (async (payload) => {
+        requestedUrl = payload.url;
+        return { statusCode: 200, header: {}, bodyText: '', body: { data: [] } };
+      }) as typeof apiCallApi.request;
+
+      await modelsApi.fetchModelsViaApiCall(endpoint, 'test-key');
+      expect(requestedUrl).toBe(endpoint + '/models');
+    });
+  }
 });

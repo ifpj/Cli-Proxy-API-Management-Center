@@ -26,12 +26,6 @@ import {
   resolveAiCodeMirrorBaseUrl,
 } from './aiCodeMirror';
 import { modelGoDefinition } from './modelGo';
-import {
-  KIMI_DISPLAY_NAME,
-  KIMI_PROTOCOL_LABELS,
-  getKimiProtocolUrls,
-  resolveKimiBaseUrl,
-} from './kimi';
 import type {
   ProviderBrand,
   ProviderResource,
@@ -356,13 +350,4 @@ export function aiCodeMirrorToResource(raw: SponsorProviderRaw): ProviderResourc
 
 export function modelGoToResource(raw: SponsorProviderRaw): ProviderResource | null {
   return sponsorRawToResource('modelGo', raw, modelGoDefinition);
-}
-
-export function kimiToResource(raw: SponsorProviderRaw): ProviderResource | null {
-  return sponsorRawToResource('kimi', raw, {
-    displayName: KIMI_DISPLAY_NAME,
-    protocolLabels: KIMI_PROTOCOL_LABELS,
-    resolveBaseUrl: resolveKimiBaseUrl,
-    getProtocolUrls: getKimiProtocolUrls,
-  });
 }

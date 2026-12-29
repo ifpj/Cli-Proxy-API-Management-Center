@@ -24,9 +24,9 @@ import type {
   SponsorProviderRaw,
 } from './types';
 
-// Relay presets are only for managing existing connections. Kimi is also a native API.
+// Relay presets are only for managing existing connections.
 export const isProviderOption = (group: ProviderGroup): boolean =>
-  group.id === 'kimi' || !isMultiProtocolSponsorBrand(group.id);
+  !isMultiProtocolSponsorBrand(group.id);
 
 export const visibleProviderGroups = (groups: ProviderGroup[]): ProviderGroup[] =>
   groups.filter((group) => isProviderOption(group) || group.resources.length > 0);

@@ -1,5 +1,5 @@
 /**
- * AI 提供商 Workbench 视图模型(归一化各 brand 的异构 config)
+ * Normalized view models for the AI provider workbench.
  */
 
 import type {
@@ -27,11 +27,10 @@ export type ProviderBrand =
   | 'fennoAI'
   | 'qiniuCloud'
   | 'aiCodeMirror'
-  | 'modelGo'
-  | 'kimi';
+  | 'modelGo';
 
 export type SponsorProviderBrand =
-  'apikeyFun' | 'fennoAI' | 'qiniuCloud' | 'aiCodeMirror' | 'modelGo' | 'kimi';
+  'apikeyFun' | 'fennoAI' | 'qiniuCloud' | 'aiCodeMirror' | 'modelGo';
 
 export const PROVIDER_SORT_BY_VALUES = ['name', 'priority', 'recent-success'] as const;
 export type ProviderSortBy = (typeof PROVIDER_SORT_BY_VALUES)[number];
@@ -82,13 +81,6 @@ export type ProviderResourceSelector =
       claudeIndices: number[];
       codexIndices: number[];
       geminiIndices: number[];
-    }
-  | {
-      brand: 'kimi';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
     };
 
 export interface ProviderResourceFlags {
@@ -99,39 +91,39 @@ export interface ProviderResourceFlags {
 }
 
 export interface ProviderResource {
-  /** 稳定 id,用作 React key 与选中态判断 */
+  /** Stable ID for React keys and selection. */
   id: string;
   brand: ProviderBrand;
-  /** 在原数组中的下标 */
+  /** Index in the source array. */
   originalIndex: number;
-  /** 表格 key 列显示名(OpenAI=name,其余=null) */
+  /** Display name for OpenAI-compatible connections. */
   name: string | null;
-  /** 备用展示文字(API 密钥脱敏或 fallback) */
+  /** Fallback label or masked API key. */
   identifier: string;
-  /** apiKey 脱敏预览,展示用 */
+  /** Masked API key for display. */
   apiKeyPreview: string | null;
-  /** 用于 selector 的真实 apiKey;OpenAI 因为多密钥这里返回 null */
+  /** Key used by the selector. Multi-key OpenAI connections use null. */
   apiKey: string | null;
   authIndex: string | null;
   baseUrl: string | null;
   proxyUrl: string | null;
   prefix: string | null;
   modelCount: number;
-  /** 去重后的模型名, 供筛选/搜索用 */
+  /** Unique model names for search and filtering. */
   models: string[];
-  /** 排序用优先级,未配置时为 0 */
+  /** Sort priority, defaulting to zero. */
   priority: number;
   headerCount: number;
   excludedModelCount: number;
-  /** 仅 OpenAI 有意义,其它 brand 该字段不展示但保留 */
+  /** Number of key entries, displayed for OpenAI-compatible connections. */
   apiKeyEntryCount: number;
-  /** 是否被禁用(各 brand 判定规则不同) */
+  /** Disabled state as determined by the provider. */
   disabled: boolean;
-  /** 额外能力旗标 */
+  /** Provider capabilities. */
   flags: ProviderResourceFlags;
-  /** 删除/更新使用的 selector */
+  /** Identifies the resource for updates and deletion. */
   selector: ProviderResourceSelector;
-  /** 原始 raw config,Sheet 表单初始化用 */
+  /** Original configuration used to initialize the edit form. */
   raw: unknown;
 }
 
@@ -164,8 +156,8 @@ export interface SponsorProviderRaw {
 }
 
 /**
- * 通用 Sheet 表单值。
- * Gemini/Codex/Claude/Vertex/OpenAI 共用基础字段,各自启用 advanced 区。
+ * Shared fields for provider forms.
+ * Each provider enables its own advanced settings.
  */
 export interface ModelEntryInput extends ModelOptionsInput {
   /** Only used by the OAuth alias editor. */
@@ -219,9 +211,9 @@ export interface CloakInput {
 
 export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeKeyOptions {
   memberModes?: MemberModes;
-  /** OpenAI 创建时只在 apiKeyEntries 中传 */
+  /** OpenAI-compatible connections supply keys through apiKeyEntries. */
   apiKey: string;
-  /** OpenAI 必填,其余 brand 不展示 */
+  /** Required for OpenAI-compatible connections. */
   name: string;
   baseUrl: string;
   proxyUrl: string;
@@ -232,14 +224,14 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeK
   priority?: number;
   weight?: number;
 
-  /** 高级折叠区 */
+  /** Advanced options. */
   models: ModelEntryInput[];
   headers: Array<{ key: string; value: string }>;
   excludedModelsText: string;
 
-  /** Codex 专属 */
+  /** Codex only. */
   websockets?: boolean;
-  /** Claude 专属 */
+  /** Claude only. */
   cloak?: CloakInput;
   fingerprintProfile?: string;
   /** Temporary selection for connectivity tests only; never persisted in backend config. */

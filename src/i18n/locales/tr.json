@@ -2263,8 +2263,7 @@
       "openaiCompatibility": "OpenAI Uyumlu",
       "apikeyFun": "APIKEY.FUN",
       "fennoAI": "FennoAI",
-      "qiniuCloud": "Qiniu Cloud",
-      "kimi": "Kimi"
+      "qiniuCloud": "Qiniu Cloud"
     },
     "table": {
       "metrics": {

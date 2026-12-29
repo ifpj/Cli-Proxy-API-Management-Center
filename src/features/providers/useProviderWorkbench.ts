@@ -29,7 +29,6 @@ import {
   qiniuCloudToResource,
   aiCodeMirrorToResource,
   modelGoToResource,
-  kimiToResource,
   vertexToResource,
   xaiToResource,
 } from './adapters';
@@ -91,7 +90,7 @@ export interface UseProviderWorkbenchResult {
 }
 
 /* -------------------------------------------------------------------------- */
-/* form -> backend config 转换                                                 */
+/* Convert form values to backend configuration.                               */
 /* -------------------------------------------------------------------------- */
 
 const parseTextList = (text: string): string[] =>
@@ -113,10 +112,9 @@ const headersFromEntries = (
 };
 
 /**
- * `'*'` 是「该 provider 已停用」的编码，其唯一所有者是 `form.disabled`：
- * 载入时 `stripDisableAllModelsRule` 把它剥进该 flag，保存时仅凭该 flag 重新追加。
- * 因此这里必须过滤掉用户在文本里手打的 `'*'`——排除模型的编辑面永远不该能开关停用。
- * 导出仅为让 tests/providerExcludedModelsDisableRule.test.ts 钉住这个不变量。
+ * Only the disabled toggle controls the wildcard that disables all models.
+ * Strip the wildcard on load and ignore manually entered wildcards when saving.
+ * See tests/providerExcludedModelsDisableRule.test.ts.
  */
 export const buildExcludedModels = (
   textValue: string,
@@ -568,11 +566,6 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         resources = sponsorResource ? [sponsorResource] : [];
         break;
       }
-      case 'kimi': {
-        const sponsorResource = kimiToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
       default:
         return groups;
     }
@@ -638,7 +631,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
     refetch().catch(() => {});
   }, [connected, refetch]);
 
-  /* ------------------- snapshot 计算 ------------------- */
+  /* ------------------- Build the snapshot ------------------- */
 
   const snapshot = useMemo<ProviderSnapshot | null>(() => {
     if (!config) return null;

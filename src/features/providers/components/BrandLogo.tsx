@@ -16,12 +16,7 @@ interface BrandLogoProps {
  */
 export function BrandLogo({ brand, size = 24, className }: BrandLogoProps) {
   const logo = PROVIDER_LOGOS[brand];
-  const tileClass = [
-    styles.tile,
-    logo.transparent ? styles.tileTransparent : '',
-    logo.themeSurface ? styles.tileThemeSurface : '',
-    className,
-  ]
+  const tileClass = [styles.tile, logo.transparent ? styles.tileTransparent : '', className]
     .filter(Boolean)
     .join(' ');
   const style = { '--brand-logo-size': `${size}px` } as CSSProperties;

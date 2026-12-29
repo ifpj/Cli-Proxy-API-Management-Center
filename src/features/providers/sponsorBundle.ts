@@ -7,7 +7,6 @@ import { buildAiCodeMirrorRaw } from './aiCodeMirror';
 import { buildQiniuCloudRaw } from './qiniuCloud';
 import { buildFennoAIRaw } from './fennoAI';
 import { buildModelGoRaw } from './modelGo';
-import { buildKimiRaw } from './kimi';
 
 const candidates = {
   apikeyFun: buildApiKeyFunRaw,
@@ -15,7 +14,6 @@ const candidates = {
   qiniuCloud: buildQiniuCloudRaw,
   fennoAI: buildFennoAIRaw,
   modelGo: buildModelGoRaw,
-  kimi: buildKimiRaw,
 };
 
 // A partner form owns at most one credential per protocol. A native group is indivisible:

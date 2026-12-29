@@ -564,7 +564,7 @@ test('atomic connection save never publishes or replays a late write on a new se
   }
 });
 
-test('moving a partner endpoint persists on the group without rerouting sibling credentials', async () => {
+test('moving an endpoint persists on the group without rerouting sibling credentials', async () => {
   const group = {
     name: 'combined',
     'base-url': 'https://api.moonshot.cn/v1',
@@ -605,7 +605,7 @@ test('a native multi-key Kimi connection remains native and editable after save 
   let view = reload();
   const section = view.find((g) => g.id === 'codex')!.nativeSections![0];
   expect(section.members).toHaveLength(2);
-  expect(view.find((g) => g.id === 'kimi')!.resources).toHaveLength(0);
+  expect(view.map((g) => g.id)).not.toContain('kimi');
   await providersApi.saveNativeConnection('codex', section.source, settings, [
     { originalKeyIndex: 0 },
     { originalKeyIndex: 1, config: { apiKey: 'fixture-rotated' } },
@@ -615,7 +615,7 @@ test('a native multi-key Kimi connection remains native and editable after save 
     'fixture-a',
     'fixture-rotated',
   ]);
-  expect(view.find((g) => g.id === 'kimi')!.resources).toEqual([]);
+  expect(view.map((g) => g.id)).not.toContain('kimi');
 });
 
 for (const family of ['gemini', 'interactions', 'claude', 'codex', 'xai'] as const) {
@@ -662,22 +662,22 @@ test('Meta and Vertex do not expose blank API-key members', () => {
 
 test('a partner bundle claims only representable protocols across native and compatibility views', () => {
   const group = {
-    name: 'Kimi',
-    'base-url': 'https://api.moonshot.ai/v1',
+    name: 'ModelGo',
+    'base-url': 'https://api.modelgo.ai/v1',
     keys: [{ 'api-key': 'fixture-a' }],
   };
   const config = normalizeConfigResponse({
     'api-keys': {
       codex: [group, { ...group, keys: [{ 'api-key': 'fixture-b' }] }],
       'openai-compatibility': [{ ...group, keys: [...group.keys, { 'api-key': 'fixture-c' }] }],
-      claude: [{ ...group, 'base-url': 'https://api.moonshot.ai/anthropic' }],
+      claude: [{ ...group, 'base-url': 'https://api.modelgo.ai' }],
     },
   });
   const view = buildProviderGroups(config);
   expect(view.find((g) => g.id === 'codex')!.nativeSections).toHaveLength(2);
   expect(view.find((g) => g.id === 'openaiCompatibility')!.resources).toHaveLength(1);
   expect(view.find((g) => g.id === 'claude')!.nativeSections).toHaveLength(0);
-  const bundle = view.find((g) => g.id === 'kimi')!.resources;
+  const bundle = view.find((g) => g.id === 'modelGo')!.resources;
   expect(bundle).toHaveLength(1);
   expect(bundle[0].raw).toMatchObject({
     codex: [],

@@ -94,7 +94,7 @@ describe('resource view logic', () => {
   });
 
   test('only configured relay bundles are available for management', () => {
-    const defaults = [group('gemini'), group('kimi'), group('openaiCompatibility')];
+    const defaults = [group('gemini'), group('openaiCompatibility')];
     const relays = ['apikeyFun', 'modelGo', 'aiCodeMirror', 'fennoAI', 'qiniuCloud'] as const;
     for (const brand of relays) {
       expect(visibleProviderGroups([...defaults, group(brand)])).toEqual(defaults);
@@ -192,7 +192,7 @@ describe('brand tabs', () => {
         groups: visibleProviderGroups([
           group('gemini', [alpha, beta]),
           group('codex', [disabled]),
-          group('kimi'),
+          group('claude'),
           group('fennoAI'),
         ]),
         activeBrand: 'gemini',
@@ -217,7 +217,6 @@ describe('brand tabs', () => {
 
 describe('provider picker', () => {
   const catalogue = [
-    group('kimi'),
     group('gemini', [alpha]),
     group('codex'),
     group('openaiCompatibility'),
@@ -233,9 +232,9 @@ describe('provider picker', () => {
       const html = render(
         createElement(ProviderPicker, { groups: catalogue, variant, onPick: () => {} })
       );
-      expect(html.match(/<button\b/g)).toHaveLength(4);
+      expect(html.match(/<button\b/g)).toHaveLength(3);
       expect(html).not.toMatch(/<a\b/);
-      for (const brand of ['kimi', 'gemini', 'codex', 'openaiCompatibility'] as const) {
+      for (const brand of ['gemini', 'codex', 'openaiCompatibility'] as const) {
         expect(html).toContain(en.providersPage.providerNames[brand]);
       }
       for (const brand of [

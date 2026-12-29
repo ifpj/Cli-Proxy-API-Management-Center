@@ -14,15 +14,12 @@ import modelGoLogo from '@/assets/icons/modelgo.svg';
 import aiCodeMirrorLogo from '@/assets/icons/ai-code-mirror.png';
 import xaiLightLogo from '@/assets/icons/grok.svg';
 import xaiDarkLogo from '@/assets/icons/grok-dark.svg';
-import kimiLightLogo from '@/assets/icons/kimi-light.svg';
-import kimiDarkLogo from '@/assets/icons/kimi-dark.svg';
 import type { ProviderBrand } from './types';
 
 export interface ProviderBrandLogo {
   src: string;
   darkSrc?: string;
   transparent?: boolean;
-  themeSurface?: boolean;
   invertOnDark?: boolean;
 }
 
@@ -43,10 +40,4 @@ export const PROVIDER_LOGOS: Record<ProviderBrandLogoKey, ProviderBrandLogo> = {
   qiniuCloud: { src: qiniuCloudLogo, transparent: true },
   modelGo: { src: modelGoLogo, transparent: true },
   aiCodeMirror: { src: aiCodeMirrorLogo, transparent: true },
-  kimi: {
-    src: kimiDarkLogo,
-    darkSrc: kimiLightLogo,
-    transparent: true,
-    themeSurface: true,
-  },
 };
