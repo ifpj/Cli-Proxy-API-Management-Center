@@ -1708,6 +1708,7 @@
     "sort_label": "Sırala",
     "sort_default": "Varsayılan",
     "sort_soonest": "En Yakın Toparlanma",
+    "sort_priority": "Öncelik",
     "meta_credentials": "{{count}} Kimlik Bilgisi",
     "meta_loaded": "{{count}} Yüklendi",
     "meta_attention": "{{count}} İlgi Gerekiyor",

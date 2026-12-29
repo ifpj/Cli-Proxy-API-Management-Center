@@ -46,10 +46,12 @@ afterAll(() => {
 });
 
 describe('quota ui state', () => {
-  test('round-trips both preferences', () => {
-    writeQuotaUiState({ tab: 'codex', sortMode: 'soonest' });
-    expect(readQuotaUiState()).toEqual({ tab: 'codex', sortMode: 'soonest' });
-  });
+  for (const sortMode of ['default', 'soonest', 'priority'] as const) {
+    test('round-trips the selected tab with ' + sortMode + ' sorting', () => {
+      writeQuotaUiState({ tab: 'codex', sortMode });
+      expect(readQuotaUiState()).toEqual({ tab: 'codex', sortMode });
+    });
+  }
 
   test('writing one preference preserves the other', () => {
     writeQuotaUiState({ sortMode: 'soonest' });

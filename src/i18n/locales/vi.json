@@ -1648,6 +1648,7 @@
     "sort_label": "Sắp xếp",
     "sort_default": "Mặc định",
     "sort_soonest": "Sớm khôi phục nhất",
+    "sort_priority": "Ưu tiên",
     "meta_credentials": "{{count}} credential",
     "meta_loaded": "{{count}} đã tải",
     "meta_attention": "{{count}} cần chú ý",

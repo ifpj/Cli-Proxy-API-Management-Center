@@ -22,9 +22,9 @@ const FILES: AuthFileItem[] = [
   file('claude-a.json', 'claude'),
   file('kimi-a.json', 'kimi'),
   file('codex-b.json', 'codex'),
-  file('grok-a.json', 'grok'), // 别名归一到 xai
-  file('gemini-a.json', 'gemini'), // 不支持额度
-  file('claude-off.json', 'claude', { disabled: true }), // 停用
+  file('grok-a.json', 'grok'), // Alias for xai
+  file('gemini-a.json', 'gemini'), // Quota is unavailable
+  file('claude-off.json', 'claude', { disabled: true }), // Disabled
 ];
 
 describe('refresh-all list handoff', () => {
@@ -201,6 +201,33 @@ describe('sortQuotaEntries', () => {
     const sorted = sortQuotaEntries(entries, 'default', () => 1);
     expect(byName(sorted)).toEqual(byName(entries));
     expect(sorted).not.toBe(entries);
+  });
+
+  test('priority sorts across providers before pagination without reading quota', () => {
+    const input = classifyQuotaFiles([
+      file('low.json', 'claude', { priority: -3 }),
+      file('unset.json', 'claude'),
+      file('first.json', 'codex', { priority: 10 }),
+      file('second.json', 'codex', { priority: 10 }),
+      file('zero.json', 'kimi', { priority: 0 }),
+      file('highest.json', 'kimi', { priority: 20 }),
+    ]);
+    const original = byName(input);
+    const sorted = sortQuotaEntries(input, 'priority', () => {
+      throw new Error('Priority sorting must work without quota data');
+    });
+
+    expect(byName(paginate(sorted, 1, 3).pageItems)).toEqual([
+      'highest.json',
+      'first.json',
+      'second.json',
+    ]);
+    expect(byName(paginate(sorted, 2, 3).pageItems)).toEqual([
+      'unset.json',
+      'zero.json',
+      'low.json',
+    ]);
+    expect(byName(input)).toEqual(original);
   });
 
   test('orders loaded credentials by how soon they recover, across providers', () => {
