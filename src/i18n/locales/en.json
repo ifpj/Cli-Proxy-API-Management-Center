@@ -2456,6 +2456,9 @@
     "connectivity": {
       "test": "Test",
       "testAll": "Test all",
+      "retestAll": "Retest all keys",
+      "remove401": "Delete 401 keys ({{total}})",
+      "removed401": "Removed {{removed}} entries with HTTP 401 from the form. Submit the form to save.",
       "success": "Reachable",
       "baseUrlRequired": "Base URL is required",
       "endpointInvalid": "Endpoint URL is invalid",

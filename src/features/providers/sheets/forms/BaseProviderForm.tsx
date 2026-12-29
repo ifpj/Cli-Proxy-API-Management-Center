@@ -648,7 +648,7 @@ function ProviderFields({
                 apiKeyEntries.map((it, i) => (i === idx ? { ...it, ...patch } : it))
               )
             }
-            onImport={(next) => updateField('apiKeyEntries', next)}
+            onEntriesChange={(next) => updateField('apiKeyEntries', next)}
             onAdd={() => {
               const next = [...actualApiKeyEntries, emptyApiKeyEntry()];
               updateField('apiKeyEntries', next);

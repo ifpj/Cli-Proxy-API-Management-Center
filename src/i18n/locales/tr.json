@@ -2456,6 +2456,9 @@
     "connectivity": {
       "test": "Test",
       "testAll": "Tümünü Test Et",
+      "retestAll": "Tüm anahtarları yeniden test et",
+      "remove401": "401 dönenleri sil ({{total}})",
+      "removed401": "401 döndüren {{removed}} anahtar formdan kaldırıldı. Kaydetmek için formu gönderin.",
       "success": "Erişilebilir",
       "baseUrlRequired": "Temel URL Zorunlu",
       "endpointInvalid": "Uç Nokta URL'si Geçersiz",

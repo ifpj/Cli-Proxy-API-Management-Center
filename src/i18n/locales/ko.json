@@ -2456,6 +2456,9 @@
     "connectivity": {
       "test": "테스트",
       "testAll": "모두 테스트",
+      "retestAll": "모든 키 다시 테스트",
+      "remove401": "401 키 삭제 ({{total}})",
+      "removed401": "401을 반환한 키 {{removed}}개를 양식에서 제거했습니다. 양식을 제출하면 적용됩니다.",
       "success": "연결 가능",
       "baseUrlRequired": "기본 URL은 필수입니다.",
       "endpointInvalid": "엔드포인트 URL이 올바르지 않습니다.",

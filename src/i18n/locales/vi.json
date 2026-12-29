@@ -2299,6 +2299,9 @@
     "connectivity": {
       "test": "Kiểm thử",
       "testAll": "Kiểm thử tất cả",
+      "retestAll": "Kiểm tra lại tất cả khóa",
+      "remove401": "Xóa khóa lỗi 401 ({{total}})",
+      "removed401": "Đã xóa {{removed}} khóa trả về lỗi 401 khỏi biểu mẫu. Gửi biểu mẫu để lưu.",
       "success": "Kết nối được",
       "baseUrlRequired": "Cần có Base URL",
       "endpointInvalid": "URL endpoint không hợp lệ",

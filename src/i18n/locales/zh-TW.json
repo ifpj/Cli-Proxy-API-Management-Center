@@ -2447,6 +2447,9 @@
     "connectivity": {
       "test": "測試",
       "testAll": "全部測試",
+      "retestAll": "重新測試所有金鑰",
+      "remove401": "刪除 401 金鑰（{{total}}）",
+      "removed401": "已從表單移除 {{removed}} 筆回傳 401 的金鑰，送出表單後生效。",
       "success": "連通",
       "baseUrlRequired": "服務位址必填",
       "endpointInvalid": "服務位址不合法",

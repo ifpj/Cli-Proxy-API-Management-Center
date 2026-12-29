@@ -6,12 +6,16 @@ import {
   IconEyeOff,
   IconLoader2,
   IconPlus,
+  IconRefreshCw,
+  IconTrash2,
   IconX,
 } from '@/components/ui/icons';
+import { useNotificationStore } from '@/stores';
 import { maskApiKey } from '@/utils/format';
 import { MAX_CREDENTIAL_WEIGHT } from '@/utils/credentialWeight';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { effectiveApiKey } from '../../apiKeyImport';
+import { unauthorizedKeyIndexes } from '../../openAIKeyCleanup';
 import { ApiKeyImportButton } from './ApiKeyImportButton';
 import type { ApiKeyEntryInput } from '../../types';
 import type { ConnectivityState, ConnectivityStatus } from './useConnectivityTest';
@@ -31,7 +35,7 @@ interface ApiKeyEntriesEditorProps {
   onUpdate: (idx: number, patch: Partial<ApiKeyEntryInput>) => void;
   /** Appends a new blank entry and returns its index. */
   onAdd: () => number;
-  onImport: (next: ApiKeyEntryInput[]) => void;
+  onEntriesChange: (next: ApiKeyEntryInput[]) => void;
   onRemove: (idx: number) => void;
   onTest: (idx: number) => void;
   onTestAll: () => void;
@@ -45,13 +49,15 @@ export function ApiKeyEntriesEditor({
   isTestingAny,
   onUpdate,
   onAdd,
-  onImport,
+  onEntriesChange,
   onRemove,
   onTest,
   onTestAll,
 }: ApiKeyEntriesEditorProps) {
   const { t } = useTranslation();
   const fid = useId();
+  const showNotification = useNotificationStore((state) => state.showNotification);
+  const unauthorized = isTestingAny ? null : unauthorizedKeyIndexes(entries, statuses);
   const [expandedIdx, setExpandedIdx] = useState<number | null>(() =>
     entries.length === 1 && !effectiveApiKey(entries[0]) ? 0 : null
   );
@@ -70,6 +76,21 @@ export function ApiKeyEntriesEditor({
   const handleAdd = () => {
     const idx = onAdd();
     setExpandedIdx(idx);
+  };
+
+  const replaceEntries = (next: ApiKeyEntryInput[]) => {
+    setExpandedIdx(null);
+    setShowPasswords(new Set());
+    onEntriesChange(next);
+  };
+
+  const removeUnauthorized = () => {
+    if (mutating || !unauthorized?.size) return;
+    replaceEntries(entries.filter((_, index) => !unauthorized.has(index)));
+    showNotification(
+      t('providersPage.connectivity.removed401', { removed: unauthorized.size }),
+      'success'
+    );
   };
 
   const handleRemove = (removeIdx: number) => {
@@ -108,25 +129,45 @@ export function ApiKeyEntriesEditor({
         <ApiKeyImportButton
           entries={entries}
           disabled={mutating || isTestingAny}
-          onImport={(next) => {
-            setExpandedIdx(null);
-            setShowPasswords(new Set());
-            onImport(next);
-          }}
+          onImport={replaceEntries}
         />
-        <button
-          type="button"
-          className={styles.connectivityBtnGhost}
-          disabled={mutating || isTestingAny}
-          onClick={onTestAll}
-        >
-          {isTestingAny ? (
-            <span className={`${styles.statusIcon} ${styles.statusIconLoading}`}>
-              <IconLoader2 size={13} />
-            </span>
-          ) : null}
-          <span>{t('providersPage.connectivity.testAll')}</span>
-        </button>
+        {unauthorized ? (
+          <div className={styles.connectivityRow}>
+            <button
+              type="button"
+              className={styles.entryCardIconBtn}
+              disabled={mutating}
+              onClick={onTestAll}
+              aria-label={t('providersPage.connectivity.retestAll')}
+              title={t('providersPage.connectivity.retestAll')}
+            >
+              <IconRefreshCw size={14} />
+            </button>
+            <button
+              type="button"
+              className={styles.connectivityBtnGhost + ' ' + styles.removeUnauthorized}
+              disabled={mutating || unauthorized.size === 0}
+              onClick={removeUnauthorized}
+            >
+              <IconTrash2 size={14} />
+              <span>{t('providersPage.connectivity.remove401', { total: unauthorized.size })}</span>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={styles.connectivityBtnGhost}
+            disabled={mutating || isTestingAny}
+            onClick={onTestAll}
+          >
+            {isTestingAny ? (
+              <span className={styles.statusIcon + ' ' + styles.statusIconLoading}>
+                <IconLoader2 size={14} />
+              </span>
+            ) : null}
+            <span>{t('providersPage.connectivity.testAll')}</span>
+          </button>
+        )}
       </div>
       {visible.map(({ entry, idx }) => {
         const status = statuses[idx] ?? idleStatus;

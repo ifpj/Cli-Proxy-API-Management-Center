@@ -2447,6 +2447,9 @@
     "connectivity": {
       "test": "测试",
       "testAll": "全部测试",
+      "retestAll": "重新测试全部密钥",
+      "remove401": "删除 401 密钥（{{total}}）",
+      "removed401": "已从表单移除 {{removed}} 条返回 401 的密钥，提交表单后生效。",
       "success": "连通",
       "baseUrlRequired": "服务地址必填",
       "endpointInvalid": "服务地址不合法",

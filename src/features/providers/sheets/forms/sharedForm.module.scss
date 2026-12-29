@@ -795,6 +795,15 @@
   }
 }
 
+.connectivityBtnGhost.removeUnauthorized:not(:disabled) {
+  color: var(--danger-color);
+  background: var(--destructive-10);
+
+  &:hover {
+    border-color: var(--danger-color);
+  }
+}
+
 .connectivityError {
   font-size: 12px;
   line-height: 1.5;

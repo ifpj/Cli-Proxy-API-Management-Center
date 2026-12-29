@@ -13,6 +13,7 @@ import {
 import { buildHeaderObject, hasHeader } from '@/utils/headers';
 import { getErrorMessage } from '@/utils/helpers';
 import type { ApiKeyEntryInput, ModelEntryInput, ProviderBrand } from '../../types';
+import { effectiveApiKey } from '../../apiKeyImport';
 import { resolveProbeTransport } from './probeTransport';
 import { guardConfigConnection } from '@/services/api/configValue';
 
@@ -24,6 +25,8 @@ export type ConnectivityState = 'idle' | 'loading' | 'success' | 'error';
 export interface ConnectivityStatus {
   state: ConnectivityState;
   message: string;
+  /** Undefined before a test, null if no upstream response can be attributed to this key. */
+  keyStatusCode?: number | null;
 }
 
 const IDLE: ConnectivityStatus = { state: 'idle', message: '' };
@@ -147,49 +150,31 @@ export function useConnectivityTest(
     authIndex,
   } = args;
 
-  const entriesCount = apiKeyEntries?.length ?? 0;
-
-  const [openaiStatuses, setOpenaiStatuses] = useState<ConnectivityStatus[]>(() =>
-    Array.from({ length: entriesCount }, () => IDLE)
+  // Draft entries are immutable. Keeping results by row preserves them when a
+  // sibling is removed and prevents a replacement key from inheriting a 401.
+  const [keyResults, setKeyResults] = useState(
+    () => new Map<ApiKeyEntryInput, ConnectivityStatus>()
+  );
+  const openaiStatuses = useMemo(
+    () => (apiKeyEntries ?? []).map((entry) => keyResults.get(entry) ?? IDLE),
+    [apiKeyEntries, keyResults]
   );
   const [codexStatus, setCodexStatus] = useState<ConnectivityStatus>(IDLE);
   const [geminiStatus, setGeminiStatus] = useState<ConnectivityStatus>(IDLE);
   const [claudeStatus, setClaudeStatus] = useState<ConnectivityStatus>(IDLE);
   const [inFlight, setInFlight] = useState(0);
 
-  const entrySignatures = useMemo(
-    () =>
-      (apiKeyEntries ?? []).map((entry) =>
-        [
-          entry.apiKey ?? '',
-          entry.existingApiKey ?? '',
-          entry.authIndex ?? '',
-          entry.proxyUrl ?? '',
-        ].join('||')
-      ),
-    [apiKeyEntries]
-  );
-
-  const lastEntrySignaturesRef = useRef<string[]>(entrySignatures);
   useEffect(() => {
-    const prev = lastEntrySignaturesRef.current;
-    const curr = entrySignatures;
-    lastEntrySignaturesRef.current = curr;
-
-    setOpenaiStatuses((statuses) => {
-      const nextLen = curr.length;
-      let mutated = statuses.length !== nextLen;
-      const next = statuses.slice(0, nextLen);
-      while (next.length < nextLen) next.push(IDLE);
-      for (let i = 0; i < nextLen; i++) {
-        if (prev[i] !== undefined && prev[i] !== curr[i] && next[i].state !== 'idle') {
-          next[i] = IDLE;
-          mutated = true;
-        }
+    const current = new Set(apiKeyEntries);
+    setKeyResults((previous) => {
+      if (!previous.size) return previous;
+      const next = new Map(previous);
+      for (const entry of previous.keys()) {
+        if (!current.has(entry)) next.delete(entry);
       }
-      return mutated ? next : statuses;
+      return next.size === previous.size ? previous : next;
     });
-  }, [entrySignatures]);
+  }, [apiKeyEntries]);
 
   const signature = useMemo(() => {
     const h = formHeaders.map((it) => `${it.key}:${it.value}`).join('|');
@@ -212,27 +197,31 @@ export function useConnectivityTest(
   useEffect(() => {
     if (lastSignatureRef.current === signature) return;
     lastSignatureRef.current = signature;
-    setOpenaiStatuses((prev) => prev.map(() => IDLE));
+    setKeyResults(new Map());
     setCodexStatus(IDLE);
     setGeminiStatus(IDLE);
     setClaudeStatus(IDLE);
   }, [signature]);
 
-  const updateOpenaiStatus = useCallback((idx: number, value: ConnectivityStatus) => {
-    setOpenaiStatuses((prev) => {
-      const next = [...prev];
-      next[idx] = value;
-      return next;
-    });
-  }, []);
+  const updateOpenaiStatus = useCallback(
+    (entry: ApiKeyEntryInput, value: ConnectivityStatus, attempt?: ConnectivityStatus) => {
+      setKeyResults((previous) => {
+        // Ignore late replies after a settings change, removal or newer test.
+        if (attempt && previous.get(entry) !== attempt) return previous;
+        return new Map(previous).set(entry, value);
+      });
+    },
+    []
+  );
 
   const runOpenAIKey = useCallback(
     async (idx: number): Promise<boolean> => {
-      if (brand !== 'openaiCompatibility') return false;
+      const entry = apiKeyEntries?.[idx];
+      if (brand !== 'openaiCompatibility' || !entry) return false;
 
       const trimmedBase = baseUrl.trim();
       if (!trimmedBase) {
-        updateOpenaiStatus(idx, {
+        updateOpenaiStatus(entry, {
           state: 'error',
           message: messages.baseUrlRequired,
         });
@@ -240,18 +229,17 @@ export function useConnectivityTest(
       }
       const endpoint = buildOpenAIChatCompletionsEndpoint(trimmedBase);
       if (!endpoint) {
-        updateOpenaiStatus(idx, {
+        updateOpenaiStatus(entry, {
           state: 'error',
           message: messages.endpointInvalid,
         });
         return false;
       }
-      const entry = apiKeyEntries?.[idx];
-      const entryKey = (entry?.apiKey ?? '').trim() || (entry?.existingApiKey ?? '').trim();
+      const entryKey = effectiveApiKey(entry);
       const resolvedAuthIndex =
-        (entry?.authIndex ?? '').trim() || (authIndex ?? '').trim() || undefined;
+        (entry.authIndex ?? '').trim() || (authIndex ?? '').trim() || undefined;
       if (!entryKey && !resolvedAuthIndex) {
-        updateOpenaiStatus(idx, {
+        updateOpenaiStatus(entry, {
           state: 'error',
           message: messages.apiKeyRequired,
         });
@@ -259,7 +247,7 @@ export function useConnectivityTest(
       }
       const model = pickModel(testModel, models);
       if (!model) {
-        updateOpenaiStatus(idx, {
+        updateOpenaiStatus(entry, {
           state: 'error',
           message: messages.modelRequired,
         });
@@ -270,7 +258,8 @@ export function useConnectivityTest(
         'Content-Type': 'application/json',
         ...buildHeaderObject(formHeaders),
       };
-      if (!hasHeader(headerObj, 'authorization')) {
+      const sharedAuthorization = hasHeader(headerObj, 'authorization');
+      if (!sharedAuthorization) {
         if (entryKey) {
           headerObj.Authorization = `Bearer ${entryKey}`;
         } else if (resolvedAuthIndex) {
@@ -278,13 +267,14 @@ export function useConnectivityTest(
         }
       }
 
-      updateOpenaiStatus(idx, { state: 'loading', message: '' });
+      const attempt: ConnectivityStatus = { state: 'loading', message: '' };
+      updateOpenaiStatus(entry, attempt);
       setInFlight((n) => n + 1);
       try {
         const result = await requestProbe(
           {
             authIndex: resolvedAuthIndex,
-            proxy_url: entry?.proxyUrl,
+            proxy_url: entry.proxyUrl,
             method: 'POST',
             url: endpoint,
             header: headerObj,
@@ -297,18 +287,29 @@ export function useConnectivityTest(
                 : { max_tokens: 5 }),
             }),
           },
-          entry?.savedProxyUrl
+          entry.savedProxyUrl
         );
-        if (result.statusCode < 200 || result.statusCode >= 300) {
-          throw new Error(getApiCallErrorMessage(result));
-        }
-        updateOpenaiStatus(idx, { state: 'success', message: '' });
-        return true;
+        const ok = result.statusCode >= 200 && result.statusCode < 300;
+        updateOpenaiStatus(
+          entry,
+          {
+            state: ok ? 'success' : 'error',
+            message: ok ? '' : getApiCallErrorMessage(result),
+            keyStatusCode: sharedAuthorization ? null : result.statusCode,
+          },
+          attempt
+        );
+        return ok;
       } catch (err) {
-        updateOpenaiStatus(idx, {
-          state: 'error',
-          message: requestFailureMessage(err, messages),
-        });
+        updateOpenaiStatus(
+          entry,
+          {
+            state: 'error',
+            message: requestFailureMessage(err, messages),
+            keyStatusCode: null,
+          },
+          attempt
+        );
         return false;
       } finally {
         setInFlight((n) => n - 1);
