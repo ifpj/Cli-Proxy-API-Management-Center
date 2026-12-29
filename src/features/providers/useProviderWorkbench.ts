@@ -29,6 +29,7 @@ import {
   xaiToResource,
 } from './adapters';
 import { PROVIDER_BRAND_ORDER, PROVIDER_DESCRIPTORS } from './descriptors';
+import { effectiveApiKey } from './apiKeyImport';
 import { buildRuntimePolicy } from './runtimePolicy';
 import { buildModelOptions } from './modelOptions';
 import { pickProviderBehavior } from './providerBehavior';
@@ -308,7 +309,7 @@ export const buildOpenAIConfig = (
   const apiKeyEntries =
     input.apiKeyEntries
       ?.map((entry) => ({
-        apiKey: entry.apiKey.trim() || entry.existingApiKey?.trim() || '',
+        apiKey: effectiveApiKey(entry),
         sourceIndex: entry.sourceIndex,
         proxyUrl: entry.proxyUrl.trim() || undefined,
         weight: entry.weight,

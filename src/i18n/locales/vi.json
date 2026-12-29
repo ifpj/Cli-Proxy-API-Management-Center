@@ -2224,6 +2224,15 @@
       "apiKeyEntriesSection": "Mục API key",
       "apiKeyEntry": "Key #{{index}}",
       "addApiKeyEntry": "Thêm mục key",
+      "bulkImport": {
+        "button": "Nhập hàng loạt",
+        "title": "Nhập nhiều khóa API",
+        "placeholder": "Dán mỗi khóa trên một dòng",
+        "hint": "Có thể phân cách bằng khoảng trắng, dấu phẩy hoặc dấu chấm phẩy. Chỉ thêm khóa mới cho nhà cung cấp này. Gửi biểu mẫu để lưu.",
+        "summary": "Mới {{added}} · Đã có {{existing}} · Trùng trong danh sách {{duplicates}}",
+        "confirm": "Nhập khóa",
+        "added": "Đã thêm {{added}} khóa vào biểu mẫu và bỏ qua {{skipped}} khóa trùng."
+      },
       "showApiKey": "Hiện API key",
       "hideApiKey": "Ẩn API key",
       "disableCooling": "Tắt cooling",

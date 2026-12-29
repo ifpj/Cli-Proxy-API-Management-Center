@@ -34,6 +34,7 @@ import {
 } from '@/components/providers/SensitiveReplacementEditor';
 import type { GeminiKeyConfig, OpenAIProviderConfig, ProviderKeyConfig } from '@/types';
 import type { ModelInfo } from '@/utils/models';
+import { effectiveApiKey } from '../../apiKeyImport';
 import { PROVIDER_DESCRIPTORS } from '../../descriptors';
 import { removeModelAt } from '../../modelEntries';
 import { syncDiscoveredModels } from '../../discoverySelection';
@@ -500,13 +501,8 @@ function ProviderFields({
     () => parseExcludedRulesText(form.excludedModelsText),
     [form.excludedModelsText]
   );
-  /**
-   * 候选目录 = discovery 发现的模型 ∪ 表单里已配置的模型名。
-   *
-   * 两者都可能为空——`vertex` 支持排除模型却不在 MODEL_DISCOVERY_BRANDS 里，永远没有
-   * discovery；其余 brand 在用户手动跑一次发现之前也没有。因此**无目录是常态**，
-   * picker 必须能在没有目录时退化成纯规则编辑器。
-   */
+  // Combine discovery results with configured names. The picker also works without
+  // a catalogue when discovery is unsupported or has not run yet.
   const excludedCandidates = useMemo(() => {
     const byKey = new Map<string, { id: string; displayName?: string }>();
     discovery.models.forEach((model) => {
@@ -550,9 +546,7 @@ function ProviderFields({
     updateField('models', removeModelAt(modelsList, idx));
   };
 
-  const filledApiKeyEntries = apiKeyEntries.filter(
-    (e) => e.apiKey.trim() || e.existingApiKey?.trim()
-  ).length;
+  const filledApiKeyEntries = apiKeyEntries.filter(effectiveApiKey).length;
 
   const memberField = (field: MemberField, label: string, editor: ReactNode, inputId?: string) => {
     const mode = form.memberModes?.[field];
@@ -654,6 +648,7 @@ function ProviderFields({
                 apiKeyEntries.map((it, i) => (i === idx ? { ...it, ...patch } : it))
               )
             }
+            onImport={(next) => updateField('apiKeyEntries', next)}
             onAdd={() => {
               const next = [...actualApiKeyEntries, emptyApiKeyEntry()];
               updateField('apiKeyEntries', next);
@@ -1005,8 +1000,7 @@ function ProviderFields({
                     catalogState={excludedCatalogState}
                     onRetryCatalog={discovery.available ? () => void discovery.fetch() : undefined}
                     disabled={mutating}
-                    // `'*'` = 该 provider 已停用，唯一所有者是上面的停用开关。
-                    // 传进来后 picker 双向过滤它，用户手打 `*` 也会被拦下并解释原因。
+                    // Only the disabled toggle controls the wildcard. The picker rejects it.
                     reservedRules={DISABLE_ALL_RULES}
                     reservedRuleMessage={t('providersPage.form.excludedDisabledNote')}
                   />

@@ -2381,6 +2381,15 @@
       "apiKeyEntriesSection": "API Anahtarı Girdileri",
       "apiKeyEntry": "Anahtar #{{index}}",
       "addApiKeyEntry": "Anahtar Girdisi Ekle",
+      "bulkImport": {
+        "button": "Toplu içe aktar",
+        "title": "API anahtarlarını içe aktar",
+        "placeholder": "Her satıra bir anahtar yapıştırın",
+        "hint": "Boşluk, virgül veya noktalı virgül de kullanabilirsiniz. Bu sağlayıcıya yalnızca yeni anahtarlar eklenir. Kaydetmek için formu gönderin.",
+        "summary": "Yeni {{added}} · Mevcut {{existing}} · Listede tekrarlanan {{duplicates}}",
+        "confirm": "İçe aktar",
+        "added": "Forma {{added}} anahtar eklendi. {{skipped}} tekrar atlandı."
+      },
       "showApiKey": "API Anahtarını Göster",
       "hideApiKey": "API Anahtarını Gizle",
       "disableCooling": "Soğumayı Devre Dışı Bırak",

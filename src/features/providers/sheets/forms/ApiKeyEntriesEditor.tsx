@@ -11,6 +11,8 @@ import {
 import { maskApiKey } from '@/utils/format';
 import { MAX_CREDENTIAL_WEIGHT } from '@/utils/credentialWeight';
 import { FieldLabel } from '@/components/ui/FieldLabel';
+import { effectiveApiKey } from '../../apiKeyImport';
+import { ApiKeyImportButton } from './ApiKeyImportButton';
 import type { ApiKeyEntryInput } from '../../types';
 import type { ConnectivityState, ConnectivityStatus } from './useConnectivityTest';
 import { ConnectivityStatusIcon } from './ConnectivityStatusIcon';
@@ -19,9 +21,6 @@ import styles from './sharedForm.module.scss';
 const COLLAPSED_LIMIT = 10;
 
 const idleStatus: ConnectivityStatus = { state: 'idle' as ConnectivityState, message: '' };
-
-const isBlankEntry = (entry: ApiKeyEntryInput): boolean =>
-  !entry.apiKey.trim() && !entry.existingApiKey?.trim();
 
 interface ApiKeyEntriesEditorProps {
   entries: ApiKeyEntryInput[];
@@ -32,6 +31,7 @@ interface ApiKeyEntriesEditorProps {
   onUpdate: (idx: number, patch: Partial<ApiKeyEntryInput>) => void;
   /** Appends a new blank entry and returns its index. */
   onAdd: () => number;
+  onImport: (next: ApiKeyEntryInput[]) => void;
   onRemove: (idx: number) => void;
   onTest: (idx: number) => void;
   onTestAll: () => void;
@@ -45,6 +45,7 @@ export function ApiKeyEntriesEditor({
   isTestingAny,
   onUpdate,
   onAdd,
+  onImport,
   onRemove,
   onTest,
   onTestAll,
@@ -52,7 +53,7 @@ export function ApiKeyEntriesEditor({
   const { t } = useTranslation();
   const fid = useId();
   const [expandedIdx, setExpandedIdx] = useState<number | null>(() =>
-    entries.length === 1 && isBlankEntry(entries[0]) ? 0 : null
+    entries.length === 1 && !effectiveApiKey(entries[0]) ? 0 : null
   );
   const [showPasswords, setShowPasswords] = useState<Set<number>>(new Set());
   const [showAll, setShowAll] = useState(false);
@@ -104,6 +105,15 @@ export function ApiKeyEntriesEditor({
           <IconPlus size={13} />
           <span>{t('providersPage.form.addApiKeyEntry')}</span>
         </button>
+        <ApiKeyImportButton
+          entries={entries}
+          disabled={mutating || isTestingAny}
+          onImport={(next) => {
+            setExpandedIdx(null);
+            setShowPasswords(new Set());
+            onImport(next);
+          }}
+        />
         <button
           type="button"
           className={styles.connectivityBtnGhost}
@@ -121,7 +131,7 @@ export function ApiKeyEntriesEditor({
       {visible.map(({ entry, idx }) => {
         const status = statuses[idx] ?? idleStatus;
         const expanded = expandedIdx === idx;
-        const summaryKey = entry.apiKey.trim() || entry.existingApiKey?.trim() || '';
+        const summaryKey = effectiveApiKey(entry);
         const toggleLabel = expanded ? t('common.collapse') : t('common.expand');
         const passwordShown = showPasswords.has(idx);
         return (

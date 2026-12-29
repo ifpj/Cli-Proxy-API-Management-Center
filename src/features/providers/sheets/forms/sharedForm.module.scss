@@ -491,8 +491,26 @@
   flex-wrap: wrap;
 }
 
-.entriesToolbarSplit {
-  justify-content: space-between;
+.entriesToolbarSplit > :last-child {
+  margin-left: auto;
+}
+
+.importInput {
+  font-family: $font-mono;
+  overflow-wrap: anywhere;
+  white-space: pre;
+}
+
+.importMasked {
+  -webkit-text-security: disc;
+}
+
+.importSummary {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
 }
 
 .entryCard {

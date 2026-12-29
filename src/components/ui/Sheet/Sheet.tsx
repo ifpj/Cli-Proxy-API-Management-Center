@@ -167,6 +167,10 @@ export function Sheet({
   useEffect(() => {
     if (!open) return;
     const handleKey = (event: KeyboardEvent) => {
+      // A modal opened over the sheet owns Escape and its own focus loop.
+      const owner =
+        event.target instanceof Element ? event.target.closest('[aria-modal="true"]') : null;
+      if (owner && owner !== sheetRef.current) return;
       if (event.key === 'Escape') {
         if (closeDisabled) return;
         event.preventDefault();

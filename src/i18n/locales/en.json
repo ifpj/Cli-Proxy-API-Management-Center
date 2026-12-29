@@ -2381,6 +2381,15 @@
       "apiKeyEntriesSection": "API key entries",
       "apiKeyEntry": "Key #{{index}}",
       "addApiKeyEntry": "Add key entry",
+      "bulkImport": {
+        "button": "Bulk import",
+        "title": "Import API keys",
+        "placeholder": "Paste one key per line",
+        "hint": "Spaces, commas and semicolons also work. Only new keys are added to this provider. Submit the form to save them.",
+        "summary": "New {{added}} · Existing {{existing}} · Repeated in batch {{duplicates}}",
+        "confirm": "Import keys",
+        "added": "Added {{added}} to the form. Skipped {{skipped}} duplicates."
+      },
       "showApiKey": "Show API key",
       "hideApiKey": "Hide API key",
       "disableCooling": "Disable cooling",

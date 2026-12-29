@@ -2372,6 +2372,15 @@
       "apiKeyEntriesSection": "API 金鑰條目",
       "apiKeyEntry": "金鑰 #{{index}}",
       "addApiKeyEntry": "新增金鑰條目",
+      "bulkImport": {
+        "button": "批次匯入",
+        "title": "批次匯入金鑰",
+        "placeholder": "貼上金鑰，每行一個",
+        "hint": "也可用空格、逗號或分號分隔。僅為目前的供應商新增金鑰，送出表單後生效。",
+        "summary": "待新增 {{added}} · 已有 {{existing}} · 批次內重複 {{duplicates}}",
+        "confirm": "確認匯入",
+        "added": "已在表單中新增 {{added}} 筆金鑰，略過 {{skipped}} 筆重複項目。"
+      },
       "showApiKey": "顯示金鑰",
       "hideApiKey": "隱藏金鑰",
       "disableCooling": "停用冷卻調度",

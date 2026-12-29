@@ -6,6 +6,7 @@ import {
   useState,
   type PropsWithChildren,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,7 @@ interface ModalProps {
   width?: number | string;
   className?: string;
   closeDisabled?: boolean;
+  initialFocusRef?: RefObject<HTMLElement | null>;
 }
 
 const CLOSE_ANIMATION_DURATION = 350;
@@ -32,6 +34,7 @@ export function Modal({
   width = 520,
   className,
   closeDisabled = false,
+  initialFocusRef,
   children,
 }: PropsWithChildren<ModalProps>) {
   const { t } = useTranslation();
@@ -118,14 +121,14 @@ export function Modal({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const focusTimer = window.setTimeout(() => {
-      const firstFocusable = getFocusableElements()[0];
+      const firstFocusable = initialFocusRef?.current ?? getFocusableElements()[0];
       (firstFocusable ?? closeButtonRef.current ?? modalRef.current)?.focus();
     }, 0);
 
     return () => {
       window.clearTimeout(focusTimer);
     };
-  }, [getFocusableElements, open]);
+  }, [getFocusableElements, initialFocusRef, open]);
 
   useEffect(() => {
     if (open || isVisible) return;
