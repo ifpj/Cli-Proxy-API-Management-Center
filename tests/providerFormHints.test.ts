@@ -10,11 +10,7 @@ import { CheckboxField } from '@/features/providers/sheets/forms/CheckboxField';
 import { ResourceDetailView } from '@/features/providers/sheets/ResourceDetailView';
 import { getSponsorProviderDefinition } from '@/features/providers/sponsorDefinitions';
 import type { NativeProviderFamily } from '@/services/api/providers';
-import type {
-  ProviderResource,
-  SponsorProviderBrand,
-  SponsorProtocol,
-} from '@/features/providers/types';
+import type { ProviderResource, SponsorProtocol } from '@/features/providers/types';
 
 const i18n = createInstance();
 await i18n.init({ lng: 'en', resources: { en: { translation: en } } });
@@ -47,10 +43,10 @@ const renderBase = (brand: NativeProviderFamily) =>
     })
   );
 
-const renderSponsor = (brand: SponsorProviderBrand, ambiguousProtocols?: SponsorProtocol[]) =>
+const renderSponsor = (ambiguousProtocols?: SponsorProtocol[]) =>
   render(
     createElement(SponsorProviderForm, {
-      brand,
+      brand: 'apikeyFun',
       ambiguousProtocols,
       resource: null,
       mode: 'create',
@@ -169,62 +165,52 @@ describe('provider form notes', () => {
     expect(plain).not.toContain('data-info-tip');
   });
 
-  test('sponsor form: restating notes removed, scope notes become InfoTips', () => {
-    for (const brand of [
-      'apikeyFun',
-      'fennoAI',
-      'qiniuCloud',
-      'aiCodeMirror',
-      'modelGo',
-    ] as const) {
-      const html = renderSponsor(brand);
-      const definition = getSponsorProviderDefinition(brand);
-      expect(html).not.toContain(REMOVED.protocol);
-      expect(html).not.toContain(escapeHtml(REMOVED.disabled));
-      expect(html).not.toContain(REMOVED.protocolModels);
-      expectNote(html, form.apiKey, sponsor.apiKeyHint, 's-group-0-api-key');
-      expectNote(html, form.weight, form.weightHint, 's-group-0-weight');
-      if (definition.baseUrlOptions.length > 1) {
-        const urlLabel = sponsor.urlMode.replace('{{provider}}', definition.displayName);
-        expectNote(html, urlLabel, sponsor.urlHint);
-        const group = /<div\b[^>]*role="radiogroup"[^>]*>/.exec(html)![0];
-        expect(group).toContain('aria-labelledby="s-group-0-base-url-label"');
-        expect(group).toContain('aria-describedby="s-group-0-base-url-hint"');
-        expect(html).toContain(`id="s-group-0-base-url-label"`);
-      } else {
-        expect(html).not.toContain(sponsor.urlHint);
-      }
-      expectNoTipInsideLabel(html);
-    }
+  test('APIKEY.FUN keeps the usage action and accessible hints for both endpoints', () => {
+    const html = renderSponsor();
+    const definition = getSponsorProviderDefinition('apikeyFun');
+    expect(html).not.toContain(REMOVED.protocol);
+    expect(html).not.toContain(escapeHtml(REMOVED.disabled));
+    expect(html).not.toContain(REMOVED.protocolModels);
+    expect(html).toContain(sponsor.usageCheck);
+    expectNote(html, form.apiKey, sponsor.apiKeyHint, 's-group-0-api-key');
+    expectNote(html, form.weight, form.weightHint, 's-group-0-weight');
+    const urlLabel = sponsor.urlMode.replace('{{provider}}', definition.displayName);
+    expectNote(html, urlLabel, sponsor.urlHint);
+    const group = /<div\b[^>]*role="radiogroup"[^>]*>/.exec(html)![0];
+    expect(group).toContain('aria-labelledby="s-group-0-base-url-label"');
+    expect(group).toContain('aria-describedby="s-group-0-base-url-hint"');
+    expect(html).toContain('id="s-group-0-base-url-label"');
+    for (const option of definition.baseUrlOptions) expect(html).toContain(option.baseUrl);
+    expectNoTipInsideLabel(html);
   });
 
   test('sponsor detail explanation is an InfoTip after the resource name', () => {
     const resource = {
-      id: 'fenno',
-      brand: 'fennoAI',
-      name: 'Fenno',
-      identifier: 'fenno',
+      id: 'apikeyFun',
+      brand: 'apikeyFun',
+      name: 'APIKEY.FUN',
+      identifier: 'apikeyFun',
       raw: { openai: [], codex: [], claude: [], gemini: [] },
     } as unknown as ProviderResource;
     const html = render(createElement(ResourceDetailView, { resource }));
     const note = sponsor.detailHint.replace(
       '{{provider}}',
-      getSponsorProviderDefinition('fennoAI').displayName
+      getSponsorProviderDefinition('apikeyFun').displayName
     );
     expect(html).not.toContain('<p ');
-    expectNote(html, 'Fenno', note);
+    expectNote(html, 'APIKEY.FUN', note);
   });
 });
 
 test('sponsor forms explain blocked protocols and default to an available alternative', () => {
-  const partial = renderSponsor('fennoAI', ['codex']);
+  const partial = renderSponsor(['codex']);
   expect(partial).toContain(
     i18n.t('providersPage.sponsor.ambiguousProtocols', {
       protocols: sponsor.protocols.codexResponses,
     })
   );
   expect(partial).toContain(`<strong>${sponsor.protocols.anthropic}</strong>`);
-  const blocked = renderSponsor('fennoAI', ['codex', 'claude']);
+  const blocked = renderSponsor(['codex', 'claude', 'openai']);
   expect(blocked).toContain('role="alert"');
   expect(blocked).not.toContain('<input');
 });

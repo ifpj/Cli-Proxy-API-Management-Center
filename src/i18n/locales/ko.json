@@ -2251,8 +2251,6 @@
       "activeCount": "활성 {{active}}/{{total}}"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
-      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2261,9 +2259,7 @@
       "claude": "Claude",
       "vertex": "Vertex",
       "openaiCompatibility": "OpenAI 호환",
-      "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "Qiniu Cloud"
+      "apikeyFun": "APIKEY.FUN"
     },
     "table": {
       "metrics": {
@@ -2303,23 +2299,8 @@
       "urlMode": "{{provider}} URL",
       "urlHint": "모든 URL은 동일한 API 규칙을 사용합니다. 저장 시 현재 그룹화된 프로토콜의 엔드포인트만 기록됩니다.",
       "urlOptions": {
-        "aiCodeMirrorGlobal": "글로벌 고보호 경로",
-        "aiCodeMirrorDomestic": "중국 본토 최적화 경로",
-        "standard": "표준 URL",
         "apikeyFunGlobal": "글로벌 가속",
-        "apikeyFunMainland": "중국 본토 최적화",
-        "domestic": "중국 본토 경로",
-        "overseas": "해외 경로",
-        "mainlandChina": "중국 본토 (권장)",
-        "global": "글로벌"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "전 세계 접속을 위한 보호 수준이 높은 경로입니다.",
-        "aiCodeMirrorDomestic": "중국 본토 네트워크에 최적화된 경로입니다.",
-        "domestic": "중국 본토의 사용자 및 워크로드용입니다. 본토 네트워크에서 일반적으로 대기 시간이 더 짧습니다.",
-        "overseas": "해외 배포, 국경 간 액세스 또는 해외 모델이 필요한 워크로드용입니다.",
-        "mainlandChinaRecommended": "중국 본토 네트워크의 사용자 및 워크로드에 권장됩니다.",
-        "global": "기타 모든 지역의 사용자 및 워크로드용입니다."
+        "apikeyFunMainland": "중국 본토 최적화"
       },
       "modelsTitle": "프로토콜 모델 설정",
       "modelsHint": "Codex API, Anthropic, Gemini 및 OpenAI 호환 경로에 대한 모델 허용 목록 또는 별칭을 개별적으로 설정하세요.",

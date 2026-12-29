@@ -8,10 +8,6 @@ import openaiLightLogo from '@/assets/icons/openai-light.svg';
 import openaiDarkLogo from '@/assets/icons/openai-dark.svg';
 import vertexLogo from '@/assets/icons/vertex.svg';
 import apikeyFunLogo from '@/assets/icons/apikey-fun.png';
-import fennoAILogo from '@/assets/icons/fenno-ai.png';
-import qiniuCloudLogo from '@/assets/icons/qiniu-cloud.png';
-import modelGoLogo from '@/assets/icons/modelgo.svg';
-import aiCodeMirrorLogo from '@/assets/icons/ai-code-mirror.png';
 import xaiLightLogo from '@/assets/icons/grok.svg';
 import xaiDarkLogo from '@/assets/icons/grok-dark.svg';
 import type { ProviderBrand } from './types';
@@ -36,8 +32,4 @@ export const PROVIDER_LOGOS: Record<ProviderBrandLogoKey, ProviderBrandLogo> = {
   vertex: { src: vertexLogo },
   openaiCompatibility: { src: openaiLightLogo, darkSrc: openaiDarkLogo, transparent: true },
   apikeyFun: { src: apikeyFunLogo },
-  fennoAI: { src: fennoAILogo, transparent: true },
-  qiniuCloud: { src: qiniuCloudLogo, transparent: true },
-  modelGo: { src: modelGoLogo, transparent: true },
-  aiCodeMirror: { src: aiCodeMirrorLogo, transparent: true },
 };

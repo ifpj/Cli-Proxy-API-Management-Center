@@ -1,21 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { openaiToResource } from '../src/features/providers/adapters';
 import {
-  buildFennoAIRaw,
-  FENNO_AI_CODEX_BASE_URL,
-  FENNO_AI_PROVIDER_NAME,
-} from '../src/features/providers/fennoAI';
-import {
-  buildQiniuCloudRaw,
-  QINIU_CLOUD_BASE_URL_OPTIONS,
-  QINIU_CLOUD_PROVIDER_NAME,
-} from '../src/features/providers/qiniuCloud';
-import {
   APIKEY_FUN_OPENAI_BASE_URL,
   APIKEY_FUN_PROVIDER_NAME,
   buildApiKeyFunRaw,
+  getApiKeyFunUsageEndpoints,
+  normalizeApiKeyFunUsagePayload,
 } from '../src/features/providers/sponsor';
-import { buildSponsorBundle } from '../src/features/providers/sponsorBundle';
 import { getSponsorProviderDefinition } from '../src/features/providers/sponsorDefinitions';
 import { normalizeConfigResponse } from '../src/services/api/transformers';
 
@@ -47,29 +38,19 @@ const mixedOpenAIConfig = (name: string, officialBaseUrl: string) => ({
 });
 
 describe('sponsor custom endpoint isolation', () => {
-  test('ModelGo resolves the three protocol endpoints and only claims official URLs', () => {
-    const definition = getSponsorProviderDefinition('modelGo');
-    const root = 'https://api.modelgo.ai';
-    expect(definition.protocols).toEqual(['openai', 'claude', 'codex']);
-    expect(definition.resolveBaseUrl(null)).toBe(root);
-    expect(definition.getProtocolUrls(root)).toEqual({
-      openai: `${root}/v1`,
-      anthropic: root,
-      codex: `${root}/v1`,
-      gemini: '',
-    });
-    const bundle = buildSponsorBundle('modelGo', {
-      openaiCompatibility: [
-        ...openAIConfig('modelgo', `${root}.example.com/v1`).openaiCompatibility,
-        ...openAIConfig('modelgo', `${root}/v1/`).openaiCompatibility,
-      ],
-      claudeApiKeys: [{ apiKey: 'fixture', baseUrl: root }],
-      codexApiKeys: [{ apiKey: 'fixture', baseUrl: `${root}/v1` }],
-    });
-    expect(bundle.openai.map((item) => item.index)).toEqual([1]);
-    expect(bundle.claude).toHaveLength(1);
-    expect(bundle.codex).toHaveLength(1);
-    expect(bundle.gemini).toEqual([]);
+  test('APIKEY.FUN retains usage checks for both configured endpoints', () => {
+    const definition = getSponsorProviderDefinition('apikeyFun');
+    expect(definition.supportsUsageCheck).toBe(true);
+    expect(getApiKeyFunUsageEndpoints('https://ai.api.tm/v1')).toEqual([
+      'https://ai.api.tm/v1/usage',
+    ]);
+    expect(getApiKeyFunUsageEndpoints('https://slb.api.tm')).toEqual([
+      'https://slb.api.tm/v1/usage',
+      'https://ai.api.tm/v1/usage',
+    ]);
+    expect(
+      normalizeApiKeyFunUsagePayload({ quota: { remaining: 12, used: 8, limit: 20 } })
+    ).toMatchObject({ remaining: 12, used: 8, limit: 20, unit: 'USD' });
   });
 
   test('APIKEY.FUN defaults to global acceleration and resolves the mainland endpoint', () => {
@@ -82,19 +63,10 @@ describe('sponsor custom endpoint isolation', () => {
     expect(buildApiKeyFunRaw(customOpenAIConfig(APIKEY_FUN_PROVIDER_NAME)).openai).toEqual([]);
   });
 
-  test('keeps Qiniu-named custom endpoints in the generic OpenAI group', () => {
-    expect(buildQiniuCloudRaw(customOpenAIConfig(QINIU_CLOUD_PROVIDER_NAME)).openai).toEqual([]);
-  });
-
   test('keeps same-name custom entries outside sponsor delete targets', () => {
     expect(
       buildApiKeyFunRaw(
         mixedOpenAIConfig(APIKEY_FUN_PROVIDER_NAME, APIKEY_FUN_OPENAI_BASE_URL)
-      ).openai.map((item) => item.index)
-    ).toEqual([0]);
-    expect(
-      buildQiniuCloudRaw(
-        mixedOpenAIConfig(QINIU_CLOUD_PROVIDER_NAME, QINIU_CLOUD_BASE_URL_OPTIONS[0].openaiBaseUrl)
       ).openai.map((item) => item.index)
     ).toEqual([0]);
   });
@@ -128,30 +100,9 @@ describe('sponsor custom endpoint isolation', () => {
     expect(openaiToResource(config.openaiCompatibility![1], 1).originalIndex).toBe(2);
   });
 
-  test('still aggregates each sponsor official OpenAI endpoint', () => {
+  test('recognizes the APIKEY.FUN endpoint even with a custom name', () => {
     expect(
       buildApiKeyFunRaw(openAIConfig('custom-name', APIKEY_FUN_OPENAI_BASE_URL)).openai.length
     ).toBe(1);
-    expect(
-      buildQiniuCloudRaw(openAIConfig('custom-name', QINIU_CLOUD_BASE_URL_OPTIONS[0].openaiBaseUrl))
-        .openai.length
-    ).toBe(1);
-  });
-
-  test('FennoAI does not claim OpenAI configs that its form cannot display', () => {
-    const raw = buildFennoAIRaw({
-      openaiCompatibility: [
-        {
-          name: FENNO_AI_PROVIDER_NAME,
-          baseUrl: FENNO_AI_CODEX_BASE_URL,
-          apiKeyEntries: [{ apiKey: 'openai-key' }],
-        },
-      ],
-      codexApiKeys: [{ apiKey: 'codex-key', baseUrl: FENNO_AI_CODEX_BASE_URL }],
-    });
-
-    expect(getSponsorProviderDefinition('fennoAI').protocols).toEqual(['codex', 'claude']);
-    expect(raw.openai).toEqual([]);
-    expect(raw.codex.map((item) => item.index)).toEqual([0]);
   });
 });

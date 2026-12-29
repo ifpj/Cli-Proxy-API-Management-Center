@@ -3,18 +3,8 @@ import { getSponsorProviderDefinition, sponsorProtocolI18nKey } from './sponsorD
 import type { Config, ProviderKeyConfig } from '@/types';
 import type { SponsorProtocol, SponsorProviderBrand, SponsorProviderRaw } from './types';
 import { buildApiKeyFunRaw } from './sponsor';
-import { buildAiCodeMirrorRaw } from './aiCodeMirror';
-import { buildQiniuCloudRaw } from './qiniuCloud';
-import { buildFennoAIRaw } from './fennoAI';
-import { buildModelGoRaw } from './modelGo';
 
-const candidates = {
-  apikeyFun: buildApiKeyFunRaw,
-  aiCodeMirror: buildAiCodeMirrorRaw,
-  qiniuCloud: buildQiniuCloudRaw,
-  fennoAI: buildFennoAIRaw,
-  modelGo: buildModelGoRaw,
-};
+const candidates = { apikeyFun: buildApiKeyFunRaw };
 
 // A partner form owns at most one credential per protocol. A native group is indivisible:
 // never claim one member while the native editor owns its siblings (including opaque keys).
@@ -49,9 +39,6 @@ export function resolveSponsorBundle(brand: SponsorProviderBrand, config?: Confi
   };
   return { bundle, ambiguousProtocols };
 }
-
-export const buildSponsorBundle = (brand: SponsorProviderBrand, config?: Config | null) =>
-  resolveSponsorBundle(brand, config).bundle;
 
 export function allSponsorProtocolsBlocked(
   brand: SponsorProviderBrand,

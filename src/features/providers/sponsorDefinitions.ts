@@ -6,31 +6,6 @@ import {
   getApiKeyFunProtocolUrls,
   resolveApiKeyFunBaseUrl,
 } from './sponsor';
-import {
-  FENNO_AI_BASE_URL_OPTIONS,
-  FENNO_AI_DISPLAY_NAME,
-  FENNO_AI_PROTOCOL_LABELS,
-  FENNO_AI_PROVIDER_NAME,
-  getFennoAIProtocolUrls,
-  resolveFennoAIBaseUrl,
-} from './fennoAI';
-import {
-  QINIU_CLOUD_BASE_URL_OPTIONS,
-  QINIU_CLOUD_DISPLAY_NAME,
-  QINIU_CLOUD_PROTOCOL_LABELS,
-  QINIU_CLOUD_PROVIDER_NAME,
-  getQiniuCloudProtocolUrls,
-  resolveQiniuCloudBaseUrl,
-} from './qiniuCloud';
-import {
-  AI_CODE_MIRROR_BASE_URL_OPTIONS,
-  AI_CODE_MIRROR_DISPLAY_NAME,
-  AI_CODE_MIRROR_PROTOCOL_LABELS,
-  AI_CODE_MIRROR_PROVIDER_NAME,
-  getAiCodeMirrorProtocolUrls,
-  resolveAiCodeMirrorBaseUrl,
-} from './aiCodeMirror';
-import { modelGoDefinition } from './modelGo';
 import type {
   ProviderBrand,
   SponsorProtocol,
@@ -47,7 +22,6 @@ export interface SponsorProtocolUrls {
 
 export interface SponsorBaseUrlOption {
   id: string;
-  descriptionKey?: string;
   baseUrl: string;
   openaiBaseUrl: string;
   codexBaseUrl: string;
@@ -81,51 +55,10 @@ const SPONSOR_DEFINITIONS: Record<SponsorProviderBrand, SponsorProviderDefinitio
     resolveBaseUrl: resolveApiKeyFunBaseUrl,
     getProtocolUrls: getApiKeyFunProtocolUrls,
   },
-  fennoAI: {
-    brand: 'fennoAI',
-    displayName: FENNO_AI_DISPLAY_NAME,
-    providerName: FENNO_AI_PROVIDER_NAME,
-    protocols: ['codex', 'claude'],
-    protocolLabels: FENNO_AI_PROTOCOL_LABELS,
-    defaultProtocol: 'codex',
-    baseUrlOptions: FENNO_AI_BASE_URL_OPTIONS,
-    supportsUsageCheck: false,
-    resolveBaseUrl: resolveFennoAIBaseUrl,
-    getProtocolUrls: getFennoAIProtocolUrls,
-  },
-  qiniuCloud: {
-    brand: 'qiniuCloud',
-    displayName: QINIU_CLOUD_DISPLAY_NAME,
-    providerName: QINIU_CLOUD_PROVIDER_NAME,
-    protocols: ['openai', 'claude', 'gemini', 'codex'],
-    protocolLabels: QINIU_CLOUD_PROTOCOL_LABELS,
-    defaultProtocol: 'openai',
-    baseUrlOptions: QINIU_CLOUD_BASE_URL_OPTIONS,
-    supportsUsageCheck: false,
-    resolveBaseUrl: resolveQiniuCloudBaseUrl,
-    getProtocolUrls: getQiniuCloudProtocolUrls,
-  },
-  aiCodeMirror: {
-    brand: 'aiCodeMirror',
-    displayName: AI_CODE_MIRROR_DISPLAY_NAME,
-    providerName: AI_CODE_MIRROR_PROVIDER_NAME,
-    protocols: ['openai', 'claude', 'gemini', 'codex'],
-    protocolLabels: AI_CODE_MIRROR_PROTOCOL_LABELS,
-    defaultProtocol: 'openai',
-    baseUrlOptions: AI_CODE_MIRROR_BASE_URL_OPTIONS,
-    supportsUsageCheck: false,
-    resolveBaseUrl: resolveAiCodeMirrorBaseUrl,
-    getProtocolUrls: getAiCodeMirrorProtocolUrls,
-  },
-  modelGo: modelGoDefinition,
 };
 
 export const isMultiProtocolSponsorBrand = (brand: ProviderBrand): brand is SponsorProviderBrand =>
-  brand === 'apikeyFun' ||
-  brand === 'fennoAI' ||
-  brand === 'qiniuCloud' ||
-  brand === 'aiCodeMirror' ||
-  brand === 'modelGo';
+  brand === 'apikeyFun';
 
 export type SponsorAggregationConflict = 'multiple-configs' | 'multiple-openai-keys';
 

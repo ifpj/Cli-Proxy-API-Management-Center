@@ -2094,8 +2094,6 @@
       "activeCount": "{{active}}/{{total}} đang hoạt động"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
-      "modelGo": "ModelGo",
       "gemini": "Gemini",
       "interactions": "Interactions API",
       "codex": "Codex",
@@ -2104,8 +2102,6 @@
       "vertex": "Vertex",
       "openaiCompatibility": "Tương thích OpenAI",
       "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "Qiniu Cloud",
       "meta": "Muse (Meta)"
     },
     "table": {
@@ -2146,23 +2142,8 @@
       "urlMode": "URL {{provider}}",
       "urlHint": "Mọi URL dùng cùng quy ước API. Lưu chỉ ghi endpoint của giao thức được nhóm hiện tại.",
       "urlOptions": {
-        "aiCodeMirrorGlobal": "Tuyến toàn cầu được bảo vệ cao",
-        "aiCodeMirrorDomestic": "Tuyến tối ưu cho Trung Quốc đại lục",
-        "standard": "URL chuẩn",
         "apikeyFunGlobal": "Tăng tốc toàn cầu",
-        "apikeyFunMainland": "Tối ưu cho Trung Quốc đại lục",
-        "domestic": "Tuyến Trung Quốc đại lục",
-        "overseas": "Tuyến nước ngoài",
-        "mainlandChina": "Trung Quốc đại lục (khuyến nghị)",
-        "global": "Toàn cầu"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "Tuyến có mức bảo vệ cao dành cho truy cập toàn cầu.",
-        "aiCodeMirrorDomestic": "Tuyến được tối ưu cho mạng tại Trung Quốc đại lục.",
-        "domestic": "Dành cho người dùng và khối lượng công việc tại Trung Quốc đại lục; thường có độ trễ thấp hơn trên mạng đại lục.",
-        "overseas": "Dành cho triển khai nước ngoài, truy cập xuyên biên giới hoặc khối lượng công việc cần model nước ngoài.",
-        "mainlandChinaRecommended": "Khuyến nghị cho người dùng và khối lượng công việc trên mạng Trung Quốc đại lục.",
-        "global": "Dành cho người dùng và khối lượng công việc ở mọi khu vực khác."
+        "apikeyFunMainland": "Tối ưu cho Trung Quốc đại lục"
       },
       "modelsTitle": "Cài đặt model giao thức",
       "modelsHint": "Cấu hình danh sách cho phép hoặc bí danh model riêng cho các tuyến Codex API, Anthropic, Gemini và tương thích OpenAI.",

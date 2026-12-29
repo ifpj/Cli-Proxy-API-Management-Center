@@ -1,9 +1,9 @@
 @use '../../../../styles/mixins' as *;
 
 /* ============================================================
- * 提供商表单语汇
- * 分区标题（mono eyebrow）→ 常驻字段 → 设置式折叠分组。
- * 控件统一 36px / 9px 圆角；按钮沿用页面的药丸语汇。
+ * Provider form layout
+ * Section headings precede persistent fields and collapsible settings.
+ * Controls share a 36px height and 9px radius. Buttons use the same shape as the page.
  * ============================================================ */
 
 .form {
@@ -17,7 +17,7 @@
   gap: 20px;
 }
 
-/* ---------- 分区 ---------- */
+/* Sections */
 
 .section {
   display: flex;
@@ -38,7 +38,7 @@
   text-transform: uppercase;
   color: var(--text-tertiary);
 
-  /* 标题后的发丝线把分区切开，不再需要卡片边框 */
+  /* Use a thin divider after the heading. */
   &::after {
     content: '';
     flex: 1;
@@ -61,7 +61,7 @@
   color: var(--text-secondary);
 }
 
-/* ---------- 字段 ---------- */
+/* Fields */
 
 .field {
   display: flex;
@@ -94,7 +94,7 @@
 .textarea {
   width: 100%;
   min-width: 0;
-  /* 与共享 Select 触发器同高同圆角，表单行在视觉上对齐 */
+  /* Align fields with the shared Select trigger. */
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--border-color);
@@ -136,7 +136,7 @@
   resize: vertical;
 }
 
-/* ---------- 开关行（复选框以开关形态呈现，语义仍为 checkbox） ---------- */
+/* Switches keep checkbox semantics. */
 
 .checkboxRow {
   display: inline-flex;
@@ -203,7 +203,7 @@
   gap: 4px;
 }
 
-/* 连续的开关行：比字段间距更紧，读作一组 */
+/* Space consecutive switches as a group. */
 .switchList {
   display: flex;
   flex-direction: column;
@@ -215,7 +215,7 @@
   }
 }
 
-/* ---------- 密码 ---------- */
+/* Passwords */
 
 .passwordField {
   position: relative;
@@ -266,7 +266,7 @@
   }
 }
 
-/* ---------- 错误 ---------- */
+/* Errors */
 
 .errorBox {
   font-size: 12.5px;
@@ -279,7 +279,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- 设置式折叠分组 ---------- */
+/* Collapsible settings */
 
 .disclosureGroup {
   display: flex;
@@ -388,7 +388,7 @@
   }
 }
 
-/* ---------- 条目列表（密钥 / 模型 / 规则） ---------- */
+/* Keys, models and rules */
 
 .entriesList {
   display: flex;
@@ -403,7 +403,7 @@
   align-items: center;
   gap: 6px;
 
-  /* 停用的密钥只弱化输入，开关与操作保持清晰 */
+  /* Dim only the input when disabled so controls stay legible. */
   &[data-off] > .passwordField,
   &[data-off] > .keyIndex {
     opacity: 0.5;
@@ -421,7 +421,7 @@
   cursor: pointer;
 }
 
-/* 组开关：表单顶部的高频热区，独立于各配置分区 */
+/* The group switch sits above the settings sections. */
 .groupSwitch {
   display: flex;
   align-items: center;
@@ -454,7 +454,7 @@
   color: var(--text-tertiary);
 }
 
-/* 序号固定列宽，输入框左缘不随位数抖动；完整标签仅供辅助技术 */
+/* Reserve a fixed width for row numbers and expose full labels to assistive technology. */
 .keyIndex {
   font-family: $font-mono;
   font-size: 11.5px;
@@ -464,7 +464,7 @@
   color: var(--text-tertiary);
 }
 
-/* 单密钥覆盖项：嵌在输入列下方的内嵌面板，层级低于连接设置 */
+/* Per-key overrides sit below the key input. */
 .memberPanel {
   display: flex;
   flex-direction: column;
@@ -553,7 +553,7 @@
   min-width: 0;
 }
 
-/* 合作方分组卡：正文承载多个分区，留白更宽 */
+/* Allow extra space for multiple sections in a grouped card. */
 .entryCardBodyRoomy {
   gap: 24px;
   padding: 16px 14px 18px;
@@ -664,7 +664,7 @@
   }
 }
 
-/* 添加：虚线行按钮，占满宽度，暗示「在这里追加一行」 */
+/* Add an entry with a full-width dashed button. */
 .addBtn {
   display: inline-flex;
   align-items: center;
@@ -708,7 +708,7 @@
   }
 }
 
-/* ---------- 次级动作按钮（测试 / 发现 / 查询） ---------- */
+/* Testing, discovery and lookup actions. */
 
 .connectivityRow {
   display: flex;
@@ -823,7 +823,7 @@
   }
 }
 
-/* ---------- 测试模型：选择器与测试按钮同一行 ---------- */
+/* Keep the test model selector and test button together. */
 
 .inlineControl {
   display: flex;
@@ -842,7 +842,7 @@
   font-size: 12.5px;
 }
 
-/* ---------- 请求头行 ---------- */
+/* Header rows */
 
 .headerRow {
   display: grid;
@@ -851,7 +851,7 @@
   align-items: center;
 }
 
-/* ---------- 模型条目 ---------- */
+/* Model entries */
 
 .modelEntry {
   display: flex;
@@ -944,7 +944,7 @@
   }
 }
 
-/* ---------- 模型发现面板 ---------- */
+/* Model discovery */
 
 .discoveryPanel {
   display: flex;
@@ -1067,7 +1067,7 @@
   font-size: 12.5px;
 }
 
-/* ---------- 合作方分组密钥 ---------- */
+/* Grouped API keys */
 
 .sponsorGroupTitle {
   display: flex;
@@ -1172,13 +1172,6 @@
     color: var(--text-tertiary);
     overflow-wrap: anywhere;
   }
-
-  .sponsorUrlOptionDescription {
-    font-family: $font-family;
-    font-size: 11.5px;
-    line-height: 1.45;
-    color: var(--text-secondary);
-  }
 }
 
 .sponsorProtocolGrid {
@@ -1249,7 +1242,7 @@
   color: var(--text-secondary);
 }
 
-/* ---------- 底部按钮（抽屉 / 快速开始） ---------- */
+/* Footer buttons */
 
 .footerBtn {
   display: inline-flex;
@@ -1316,7 +1309,7 @@
   animation: provider-form-spin 0.8s linear infinite;
 }
 
-/* ---------- 响应式 ---------- */
+/* Responsive layout */
 
 @media (max-width: 560px) {
   .fieldRow {

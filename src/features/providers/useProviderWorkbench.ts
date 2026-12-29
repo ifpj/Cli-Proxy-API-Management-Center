@@ -21,14 +21,10 @@ import {
   apiKeyFunToResource,
   claudeToResource,
   codexToResource,
-  fennoAIToResource,
   geminiToResource,
   interactionsToResource,
   metaToResource,
   openaiToResource,
-  qiniuCloudToResource,
-  aiCodeMirrorToResource,
-  modelGoToResource,
   vertexToResource,
   xaiToResource,
 } from './adapters';
@@ -477,26 +473,16 @@ const toggleSponsorConfig = async (
 };
 
 export const buildProviderGroups = (config: Config): ProviderGroup[] => {
-  const bundles = new Map<SponsorProviderBrand, ReturnType<typeof resolveSponsorBundle>>();
+  const { bundle, ambiguousProtocols } = resolveSponsorBundle('apikeyFun', config);
   const claimed = new Set<ProviderKeyConfig | OpenAIProviderConfig>();
-  for (const brand of PROVIDER_BRAND_ORDER.filter(isMultiProtocolSponsorBrand)) {
-    const resolution = resolveSponsorBundle(brand, config);
-    bundles.set(brand, resolution);
-    const { bundle } = resolution;
-    for (const protocol of [bundle.openai, bundle.gemini, bundle.codex, bundle.claude]) {
-      for (const row of protocol) claimed.add(row.config);
-    }
+  for (const protocol of [bundle.openai, bundle.codex, bundle.claude]) {
+    for (const row of protocol) claimed.add(row.config);
   }
   return PROVIDER_BRAND_ORDER.reduce<ProviderGroup[]>((groups, brand) => {
     let resources: ProviderResource[];
     switch (brand) {
       case 'gemini':
-        resources = (config.geminiApiKeys ?? []).reduce<ProviderResource[]>((out, item, index) => {
-          if (!claimed.has(item)) {
-            out.push(geminiToResource(item, index));
-          }
-          return out;
-        }, []);
+        resources = (config.geminiApiKeys ?? []).map(geminiToResource);
         break;
       case 'interactions':
         resources = (config.interactionsApiKeys ?? []).map((item, index) =>
@@ -542,27 +528,7 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
         );
         break;
       case 'apikeyFun': {
-        const sponsorResource = apiKeyFunToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'fennoAI': {
-        const sponsorResource = fennoAIToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'qiniuCloud': {
-        const sponsorResource = qiniuCloudToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'aiCodeMirror': {
-        const sponsorResource = aiCodeMirrorToResource(bundles.get(brand)!.bundle);
-        resources = sponsorResource ? [sponsorResource] : [];
-        break;
-      }
-      case 'modelGo': {
-        const sponsorResource = modelGoToResource(bundles.get(brand)!.bundle);
+        const sponsorResource = apiKeyFunToResource(bundle);
         resources = sponsorResource ? [sponsorResource] : [];
         break;
       }
@@ -573,9 +539,7 @@ export const buildProviderGroups = (config: Config): ProviderGroup[] => {
       ...(isNativeFamily(brand)
         ? { nativeSections: buildNativeSections(config, brand, resources) }
         : {}),
-      ...(isMultiProtocolSponsorBrand(brand)
-        ? { ambiguousProtocols: bundles.get(brand)!.ambiguousProtocols }
-        : {}),
+      ...(brand === 'apikeyFun' ? { ambiguousProtocols } : {}),
       id: brand,
       resources,
     });

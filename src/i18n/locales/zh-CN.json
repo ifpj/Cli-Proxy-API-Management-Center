@@ -2242,8 +2242,6 @@
       "activeCount": "{{active}}/{{total}} 活跃"
     },
     "providerNames": {
-      "aiCodeMirror": "AIcodemirror",
-      "modelGo": "ModelGo",
       "meta": "Muse (Meta)",
       "gemini": "Gemini",
       "interactions": "Interactions API",
@@ -2252,9 +2250,7 @@
       "claude": "Claude",
       "vertex": "Vertex",
       "openaiCompatibility": "OpenAI 兼容",
-      "apikeyFun": "APIKEY.FUN",
-      "fennoAI": "FennoAI",
-      "qiniuCloud": "七牛云"
+      "apikeyFun": "APIKEY.FUN"
     },
     "table": {
       "metrics": {
@@ -2294,23 +2290,8 @@
       "urlMode": "{{provider}} URL",
       "urlHint": "不同 URL 的使用规范一致,保存时只会写入当前分组协议对应地址。",
       "urlOptions": {
-        "aiCodeMirrorGlobal": "全球高保线路",
-        "aiCodeMirrorDomestic": "国内优化线路",
-        "standard": "普通 URL",
         "apikeyFunGlobal": "全球加速",
-        "apikeyFunMainland": "大陆优化",
-        "domestic": "国内线路",
-        "overseas": "海外线路",
-        "mainlandChina": "中国大陆（推荐）",
-        "global": "全球"
-      },
-      "urlOptionDescriptions": {
-        "aiCodeMirrorGlobal": "适用于全球访问的高防护线路。",
-        "aiCodeMirrorDomestic": "针对中国大陆网络优化的线路。",
-        "domestic": "面向中国大陆用户和部署在中国大陆网络环境中的业务，通常可获得更低延迟。",
-        "overseas": "面向海外部署、跨境访问或需要访问境外模型的业务。",
-        "mainlandChinaRecommended": "推荐中国大陆用户和部署在中国大陆网络环境中的业务使用。",
-        "global": "适用于全球其他地区的用户和部署环境。"
+        "apikeyFunMainland": "大陆优化"
       },
       "modelsTitle": "协议模型配置",
       "modelsHint": "可分别限制或别名映射 Codex API、Anthropic、Gemini 与 OpenAI 兼容入口的模型。",

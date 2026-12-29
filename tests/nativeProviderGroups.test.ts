@@ -662,22 +662,22 @@ test('Meta and Vertex do not expose blank API-key members', () => {
 
 test('a partner bundle claims only representable protocols across native and compatibility views', () => {
   const group = {
-    name: 'ModelGo',
-    'base-url': 'https://api.modelgo.ai/v1',
+    name: 'APIKEY.FUN',
+    'base-url': 'https://ai.api.tm/v1',
     keys: [{ 'api-key': 'fixture-a' }],
   };
   const config = normalizeConfigResponse({
     'api-keys': {
       codex: [group, { ...group, keys: [{ 'api-key': 'fixture-b' }] }],
       'openai-compatibility': [{ ...group, keys: [...group.keys, { 'api-key': 'fixture-c' }] }],
-      claude: [{ ...group, 'base-url': 'https://api.modelgo.ai' }],
+      claude: [{ ...group, 'base-url': 'https://ai.api.tm' }],
     },
   });
   const view = buildProviderGroups(config);
   expect(view.find((g) => g.id === 'codex')!.nativeSections).toHaveLength(2);
   expect(view.find((g) => g.id === 'openaiCompatibility')!.resources).toHaveLength(1);
   expect(view.find((g) => g.id === 'claude')!.nativeSections).toHaveLength(0);
-  const bundle = view.find((g) => g.id === 'modelGo')!.resources;
+  const bundle = view.find((g) => g.id === 'apikeyFun')!.resources;
   expect(bundle).toHaveLength(1);
   expect(bundle[0].raw).toMatchObject({
     codex: [],

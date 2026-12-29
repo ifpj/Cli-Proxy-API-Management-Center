@@ -1,36 +1,11 @@
 import type { GeminiKeyConfig, OpenAIProviderConfig, ProviderKeyConfig } from '@/types';
 import { hasDisableAllModelsRule, stripDisableAllModelsRule } from '@/components/providers/utils';
 import { maskApiKey } from '@/utils/format';
-import {
-  APIKEY_FUN_DISPLAY_NAME,
-  APIKEY_FUN_PROTOCOLS,
-  getApiKeyFunProtocolUrls,
-  resolveApiKeyFunBaseUrl,
-} from './sponsor';
-import {
-  FENNO_AI_DISPLAY_NAME,
-  FENNO_AI_PROTOCOL_LABELS,
-  getFennoAIProtocolUrls,
-  resolveFennoAIBaseUrl,
-} from './fennoAI';
-import {
-  QINIU_CLOUD_DISPLAY_NAME,
-  QINIU_CLOUD_PROTOCOL_LABELS,
-  getQiniuCloudProtocolUrls,
-  resolveQiniuCloudBaseUrl,
-} from './qiniuCloud';
-import {
-  AI_CODE_MIRROR_DISPLAY_NAME,
-  AI_CODE_MIRROR_PROTOCOL_LABELS,
-  getAiCodeMirrorProtocolUrls,
-  resolveAiCodeMirrorBaseUrl,
-} from './aiCodeMirror';
-import { modelGoDefinition } from './modelGo';
+import { getSponsorProviderDefinition } from './sponsorDefinitions';
 import type {
   ProviderBrand,
   ProviderResource,
   ProviderResourceSelector,
-  SponsorProviderBrand,
   SponsorProviderRaw,
 } from './types';
 
@@ -166,23 +141,9 @@ export function openaiToResource(config: OpenAIProviderConfig, index: number): P
   };
 }
 
-interface SponsorResourceOptions {
-  displayName: string;
-  protocolLabels: readonly string[];
-  resolveBaseUrl: (value: string | undefined | null) => string;
-  getProtocolUrls: (value: string | undefined | null) => {
-    anthropic: string;
-    openai: string;
-    codex: string;
-    gemini: string;
-  };
-}
-
-function sponsorRawToResource(
-  brand: SponsorProviderBrand,
-  raw: SponsorProviderRaw,
-  options: SponsorResourceOptions
-): ProviderResource | null {
+export function apiKeyFunToResource(raw: SponsorProviderRaw): ProviderResource | null {
+  const brand = 'apikeyFun';
+  const options = getSponsorProviderDefinition(brand);
   if (
     raw.openai.length === 0 &&
     raw.claude.length === 0 &&
@@ -310,44 +271,4 @@ function sponsorRawToResource(
     } as ProviderResourceSelector,
     raw,
   };
-}
-
-export function apiKeyFunToResource(raw: SponsorProviderRaw): ProviderResource | null {
-  return sponsorRawToResource('apikeyFun', raw, {
-    displayName: APIKEY_FUN_DISPLAY_NAME,
-    protocolLabels: APIKEY_FUN_PROTOCOLS,
-    resolveBaseUrl: resolveApiKeyFunBaseUrl,
-    getProtocolUrls: getApiKeyFunProtocolUrls,
-  });
-}
-
-export function fennoAIToResource(raw: SponsorProviderRaw): ProviderResource | null {
-  return sponsorRawToResource('fennoAI', raw, {
-    displayName: FENNO_AI_DISPLAY_NAME,
-    protocolLabels: FENNO_AI_PROTOCOL_LABELS,
-    resolveBaseUrl: resolveFennoAIBaseUrl,
-    getProtocolUrls: getFennoAIProtocolUrls,
-  });
-}
-
-export function qiniuCloudToResource(raw: SponsorProviderRaw): ProviderResource | null {
-  return sponsorRawToResource('qiniuCloud', raw, {
-    displayName: QINIU_CLOUD_DISPLAY_NAME,
-    protocolLabels: QINIU_CLOUD_PROTOCOL_LABELS,
-    resolveBaseUrl: resolveQiniuCloudBaseUrl,
-    getProtocolUrls: getQiniuCloudProtocolUrls,
-  });
-}
-
-export function aiCodeMirrorToResource(raw: SponsorProviderRaw): ProviderResource | null {
-  return sponsorRawToResource('aiCodeMirror', raw, {
-    displayName: AI_CODE_MIRROR_DISPLAY_NAME,
-    protocolLabels: AI_CODE_MIRROR_PROTOCOL_LABELS,
-    resolveBaseUrl: resolveAiCodeMirrorBaseUrl,
-    getProtocolUrls: getAiCodeMirrorProtocolUrls,
-  });
-}
-
-export function modelGoToResource(raw: SponsorProviderRaw): ProviderResource | null {
-  return sponsorRawToResource('modelGo', raw, modelGoDefinition);
 }

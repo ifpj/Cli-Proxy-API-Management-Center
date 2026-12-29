@@ -7,7 +7,7 @@ import en from '@/i18n/locales/en.json';
 import type { ProviderRecentUsageMap } from '@/components/providers/utils';
 import {
   claudeToResource,
-  fennoAIToResource,
+  apiKeyFunToResource,
   geminiToResource,
   openaiToResource,
 } from '@/features/providers/adapters';
@@ -93,25 +93,15 @@ describe('resource view logic', () => {
     expect(collectGroupModels(group('gemini', resources))).toEqual(['gemini-flash', 'gemini-pro']);
   });
 
-  test('only configured relay bundles are available for management', () => {
-    const defaults = [group('gemini'), group('openaiCompatibility')];
-    const relays = ['apikeyFun', 'modelGo', 'aiCodeMirror', 'fennoAI', 'qiniuCloud'] as const;
-    for (const brand of relays) {
-      expect(visibleProviderGroups([...defaults, group(brand)])).toEqual(defaults);
-      const configured = group(brand, [{ ...disabled, brand }]);
-      expect(visibleProviderGroups([...defaults, configured])).toEqual([...defaults, configured]);
-    }
-  });
-
   test('sponsor bundles carry no request health; others always resolve a status bar', () => {
-    const fenno = fennoAIToResource({
+    const apiKeyFun = apiKeyFunToResource({
       openai: [],
       claude: [],
-      codex: [{ config: { apiKey: 'fenno-key', baseUrl: 'https://api.fenno.ai/v1' }, index: 0 }],
+      codex: [{ config: { apiKey: 'fixture-key', baseUrl: 'https://ai.api.tm/v1' }, index: 0 }],
       gemini: [],
     });
-    expect(fenno).not.toBeNull();
-    expect(resolveResourceUsage(fenno!, emptyUsage)).toBeNull();
+    expect(apiKeyFun).not.toBeNull();
+    expect(resolveResourceUsage(apiKeyFun!, emptyUsage)).toBeNull();
     const usage = resolveResourceUsage(alpha, emptyUsage);
     expect(usage).toMatchObject({ success: 0, failure: 0 });
     expect(usage!.statusData.blockDetails.length).toBeGreaterThan(0);
@@ -173,14 +163,14 @@ describe('resource card', () => {
     expect(html).toContain(en.providersPage.table.metrics.keys);
   });
   test('sponsor bundles show their resolved endpoint instead of repeating protocols', () => {
-    const fenno = fennoAIToResource({
+    const apiKeyFun = apiKeyFunToResource({
       openai: [],
       claude: [],
-      codex: [{ config: { apiKey: 'fenno-key', baseUrl: 'https://api.fenno.ai/v1' }, index: 0 }],
+      codex: [{ config: { apiKey: 'fixture-key', baseUrl: 'https://ai.api.tm/v1' }, index: 0 }],
       gemini: [],
     })!;
-    const html = card(fenno);
-    expect(html).toMatch(/title="https:\/\/api\.fenno\.ai[^"]*"/);
+    const html = card(apiKeyFun);
+    expect(html).toMatch(/title="https:\/\/ai\.api\.tm[^"]*"/);
     expect(html).not.toContain(en.providersPage.card.requests);
   });
 });
@@ -193,7 +183,7 @@ describe('brand tabs', () => {
           group('gemini', [alpha, beta]),
           group('codex', [disabled]),
           group('claude'),
-          group('fennoAI'),
+          group('apikeyFun'),
         ]),
         activeBrand: 'gemini',
         onSelect: () => {},
@@ -205,7 +195,7 @@ describe('brand tabs', () => {
     const tabs = [...html.matchAll(/<button[^>]*role="tab"[^>]*>/g)].map((m) => m[0]);
     expect(tabs).toHaveLength(3);
     expect(html.match(/<button\b/g)).toHaveLength(tabs.length);
-    expect(html).not.toContain('tab-fennoAI');
+    expect(html).not.toContain('tab-apikeyFun');
     expect(html).not.toContain('>0</span>');
     const active = tabs.find((tab) => tab.includes('id="tab-gemini"'))!;
     expect(active).toContain('aria-selected="true"');
@@ -220,10 +210,6 @@ describe('provider picker', () => {
     group('gemini', [alpha]),
     group('codex'),
     group('openaiCompatibility'),
-    group('fennoAI'),
-    group('qiniuCloud'),
-    group('aiCodeMirror'),
-    group('modelGo'),
     group('apikeyFun'),
   ];
 
@@ -237,32 +223,24 @@ describe('provider picker', () => {
       for (const brand of ['gemini', 'codex', 'openaiCompatibility'] as const) {
         expect(html).toContain(en.providersPage.providerNames[brand]);
       }
-      for (const brand of [
-        'fennoAI',
-        'qiniuCloud',
-        'aiCodeMirror',
-        'modelGo',
-        'apikeyFun',
-      ] as const) {
-        expect(html).not.toContain(en.providersPage.providerNames[brand]);
-      }
+      expect(html).not.toContain(en.providersPage.providerNames.apikeyFun);
     });
   }
 
   test('edits the full connected partner bundle but allows another ordinary connection', () => {
-    const bundle = fennoAIToResource({
+    const bundle = apiKeyFunToResource({
       openai: [],
       gemini: [],
       claude: [{ config: { apiKey: 'fixture-claude' }, index: 0 }],
       codex: [{ config: { apiKey: 'fixture-codex' }, index: 0 }],
     })!;
-    const partner = group('fennoAI', [bundle]);
+    const partner = group('apikeyFun', [bundle]);
     expect(getConnectionFormTarget(partner)).toEqual({ mode: 'edit', resource: bundle });
-    expect(getConnectionFormTarget(group('fennoAI'))).toEqual({ mode: 'create', resource: null });
+    expect(getConnectionFormTarget(group('apikeyFun'))).toEqual({ mode: 'create', resource: null });
     expect(getConnectionFormTarget(group('gemini', [alpha])).mode).toBe('create');
     expect(visibleProviderGroups([partner])).toEqual([partner]);
     const html = render(createElement(ProviderPicker, { groups: [partner], onPick: () => {} }));
-    expect(html).not.toContain('FennoAI');
+    expect(html).not.toContain('APIKEY.FUN');
   });
 
   test('marks connected brands and keeps the custom entry last', () => {

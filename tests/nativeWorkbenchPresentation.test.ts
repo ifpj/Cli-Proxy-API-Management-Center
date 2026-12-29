@@ -46,7 +46,7 @@ describe('native workbench', () => {
       [2, 1],
     ]);
     expect(families.find((g) => g.id === 'openaiCompatibility')?.nativeSections).toBeUndefined();
-    expect(families.find((g) => g.id === 'fennoAI')?.nativeSections).toBeUndefined();
+    expect(families.find((g) => g.id === 'apikeyFun')?.nativeSections).toBeUndefined();
   });
   test('counts connections, not member credentials, including empty connections', () => {
     expect(connectionCounts(group)).toEqual({ total: 3, active: 2 });

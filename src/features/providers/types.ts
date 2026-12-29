@@ -23,14 +23,9 @@ export type ProviderBrand =
   | 'claude'
   | 'vertex'
   | 'openaiCompatibility'
-  | 'apikeyFun'
-  | 'fennoAI'
-  | 'qiniuCloud'
-  | 'aiCodeMirror'
-  | 'modelGo';
+  | 'apikeyFun';
 
-export type SponsorProviderBrand =
-  'apikeyFun' | 'fennoAI' | 'qiniuCloud' | 'aiCodeMirror' | 'modelGo';
+export type SponsorProviderBrand = 'apikeyFun';
 
 export const PROVIDER_SORT_BY_VALUES = ['name', 'priority', 'recent-success'] as const;
 export type ProviderSortBy = (typeof PROVIDER_SORT_BY_VALUES)[number];
@@ -49,34 +44,6 @@ export type ProviderResourceSelector =
   | { brand: 'openaiCompatibility'; name: string; index: number }
   | {
       brand: 'apikeyFun';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'fennoAI';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'qiniuCloud';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'aiCodeMirror';
-      openaiIndices: number[];
-      claudeIndices: number[];
-      codexIndices: number[];
-      geminiIndices: number[];
-    }
-  | {
-      brand: 'modelGo';
       openaiIndices: number[];
       claudeIndices: number[];
       codexIndices: number[];
